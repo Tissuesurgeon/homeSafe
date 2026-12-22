@@ -1,0 +1,38 @@
+{
+  "name": "homesafe",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A Telegram bot that alerts someone you trust if you don't confirm you got home.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:convex": "convex dev",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p convex",
+    "test": "vitest run",
+    "deploy": "npx @convex-dev/static-hosting deploy"
+  },
+  "dependencies": {
+    "@convex-dev/rate-limiter": "^0.5.0",
+    "@convex-dev/static-hosting": "^0.2.2",
+    "@fontsource-variable/rubik": "^5.3.1",
+    "@sentry/node": "^11.29.0",
+    "@sentry/react": "^11.29.0",
+    "assemblyai": "^4.45.0",
+    "convex": "1.52.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "spectrum-ts": "12.18.0"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "convex-test": "^0.0.76",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
