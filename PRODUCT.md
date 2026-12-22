@@ -9,7 +9,7 @@ brand
 web
 
 ## Users
-People in Ghana travelling home, often at night by trotro, taxi or ride app, and the relative or friend they trust. Also event judges, who need to see an alert happen without a Telegram account.
+People anywhere in the world travelling home, often at night by taxi, ride app or public transport, and the relative or friend they trust. Also event judges, who need to see an alert happen without a Telegram account.
 
 ## Purpose
 Explain the bot in seconds, prove the alert works in a 30-second demo, and give a worried contact clear facts on the trip page.
@@ -29,4 +29,7 @@ Security-company fear, dark surveillance dashboards, generic startup pages with 
 WCAG AA contrast, keyboard use, reduced motion, and layouts that work at 360px.
 
 ## Committed identity
-Brick red #a33a22, light sky blue #cfeafa, white, Rubik.
+Brick red #a33a22, light sky blue #cfeafa, white, Rubik. A loaded van with "Text me when you get home" on its back window.
+
+## Audience notes
+Worldwide. Use no country-specific places, vehicles or emergency numbers. English only for now.

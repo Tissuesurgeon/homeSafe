@@ -27,7 +27,7 @@ const speak = (token: string) => h.t.mutation(api.live.push, { token, bytes: byt
 
 test("the help alert goes out without the microphone page", async () => {
   await askForHelp();
-  expect(h.last(CONTACT).text).toMatch(/^Ama asked for help. Listen before you call. They tapped the help button at 8:00 pm/);
+  expect(h.last(CONTACT).text).toMatch(/^Ama asked for help. Listen before you call. They tapped the help button at 8:00 pm, Accra time/);
   await h.advance(4 * MIN);
   expect(rings()).toBe(0);
 });

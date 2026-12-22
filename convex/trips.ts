@@ -5,6 +5,7 @@ import type { MutationCtx } from "./_generated/server";
 import { KEEP_AFTER_END, KEEP_DEMO, timingsFor } from "./config";
 import { callFor, createCall, endCall } from "./live";
 import * as messages from "./lib/messages";
+import { randomToken } from "./lib/token";
 import { dropUnsentAlerts, enqueueMessage } from "./outbox";
 import { activeContact, loadPeople } from "./people";
 
@@ -82,6 +83,7 @@ export async function applyEvent(
       }
       const started = await update({
         status: "active", version, contactId, graceUntil: trip.dueAt + timings.grace,
+        locationToken: trip.isDemo ? undefined : randomToken(),
       });
       await log("started", trip.dueAt);
       await timer(trip.dueAt, "checkIn", version);

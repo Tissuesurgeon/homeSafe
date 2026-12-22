@@ -5,6 +5,7 @@ import * as messages from "./lib/messages";
 import { randomToken } from "./lib/token";
 import { enqueueMessage } from "./outbox";
 import { openTrip } from "./people";
+import { zoneToken } from "./zone";
 
 type Reply = (message: messages.Message) => Promise<void>;
 type Sender = { telegramUserId: string; chatId: string; name: string };
@@ -75,7 +76,7 @@ export async function answerInvite(
   const trip = await openTrip(ctx, owner._id);
   if (trip && trip.status !== "alerted") await ctx.db.patch("trips", trip._id, { contactId });
   await reply(messages.contactAgreed(owner.name));
-  await tellOwner("agreed", messages.ownerContactAgreed(sender.name));
+  await tellOwner("agreed", messages.ownerContactAgreed(sender.name, owner.zoneSetAt ? undefined : await zoneToken(ctx, owner)));
 }
 
 /** The contact blocked the bot or sent /stop. Tell everyone relying on them. */

@@ -2,7 +2,7 @@
 .card *, .card { animation: none !important; }
 .card.sky { background: linear-gradient(var(--sky) 88%, #4a2015 88%); padding: 0 90px 22px; }
 .card.brick { background: var(--brick); }
-.card .trotro { max-width: none; }
+.card .van { max-width: none; }
 .card .glass { padding: 40px 30px; }
 .card .glass h1 { font-size: 104px; }
 .card .tailgate { padding: 16px 10px 8px; } .card .lamp { min-height: 74px; width: 60px; }

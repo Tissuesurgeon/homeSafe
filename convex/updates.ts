@@ -8,8 +8,12 @@ import { draftMessage, saveDraft, startVoice } from "./drafts";
 import { callFor } from "./live";
 import * as messages from "./lib/messages";
 import { parseTrip } from "./lib/parseTrip";
+import { findZone } from "./lib/time";
+import { saveLocation } from "./location";
 import { enqueueMessage } from "./outbox";
 import { activeContact, currentDraft, loadPeople, openTrip } from "./people";
+import { erasePerson, privacySummary } from "./privacy";
+import { askZone, saveZone, zoneToken } from "./zone";
 import { applyEvent, type TripEvent } from "./trips";
 
 // Only the parts of Telegram's update that HomeSafe reads.
@@ -83,13 +87,10 @@ async function route(ctx: MutationCtx, update: TgUpdate) {
     const user = await findUser(ctx, sender.telegramUserId);
     const trip = user && (await openTrip(ctx, user._id));
     if (trip) {
-      const at = (message.edit_date ?? message.date) * 1000;
-      // Updates can arrive out of order. Keep only the newest point.
-      if (at >= (trip.lastLocation?.at ?? 0)) {
-        await ctx.db.patch("trips", trip._id, {
-          lastLocation: { lat: message.location.latitude, lng: message.location.longitude, at },
-        });
-      }
+      await saveLocation(ctx, trip, {
+        lat: message.location.latitude, lng: message.location.longitude,
+        at: (message.edit_date ?? message.date) * 1000,
+      });
     } else if (update.message) {
       await reply(messages.noTrip());
     }
@@ -140,6 +141,9 @@ async function handleMessage(
     ));
   }
 
+  // Before saveUser, so that asking doesn't create a record.
+  if (command === "privacy") return await reply(await privacySummary(ctx, sender.telegramUserId));
+
   const user = await saveUser(ctx, sender);
   const contact = await activeContact(ctx, user._id);
   const trip = await openTrip(ctx, user._id);
@@ -161,6 +165,14 @@ async function handleMessage(
       ? await reply(messages.contactStatusMessage(contact.name))
       : await createInvite(ctx, user, reply);
   }
+  if (command === "timezone") {
+    const place = text.replace(/^\S+\s*/, "");
+    const zone = place && findZone(place);
+    if (zone) return await saveZone(ctx, user, zone);
+    const token = await zoneToken(ctx, user);
+    return await reply(place ? messages.zoneUnknown(token)
+      : user.zoneSetAt ? messages.zoneStatus(user.timeZone, Date.now(), token) : messages.askZone(token));
+  }
   if (command && command !== "start" && command !== "trip") return await reply(messages.help());
 
   if (trip) {
@@ -169,6 +181,7 @@ async function handleMessage(
       : messages.tripAlreadyOpen(trip, user.timeZone));
   }
   if (!contact) return await reply(messages.welcome());
+  if (!user.zoneSetAt) return await reply(await askZone(ctx, user));
   if (command) return await reply(messages.newTrip());
   if (message.voice) {
     if (message.voice.duration > MAX_VOICE_SECONDS) return await reply(messages.voiceTooLong());
@@ -220,6 +233,12 @@ async function handleTap(
     return void (await finish());
   }
 
+  if (area === "p") {
+    if (action === "ask") await reply(messages.privacyConfirm());
+    else if (action === "yes") await reply(await erasePerson(ctx, sender.telegramUserId));
+    return void (await finish(action === "keep" ? "Nothing was deleted." : undefined));
+  }
+
   const tripId = area === "t" ? ctx.db.normalizeId("trips", rawId ?? "") : null;
   const trip = tripId && (await ctx.db.get("trips", tripId));
   if (!trip) return void (await finish("That trip is no longer here."));
@@ -233,6 +252,12 @@ async function handleTap(
 
   if (action in CONTACT_ACTIONS) {
     await applyEvent(ctx, trip._id, { type: CONTACT_ACTIONS[action] });
+    return void (await finish());
+  }
+
+  // A draft from before they were asked. Its time may be on the wrong clock.
+  if (!user.zoneSetAt && trip.status === "draft" && action !== "cancel") {
+    await reply(await askZone(ctx, user));
     return void (await finish());
   }
 

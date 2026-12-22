@@ -7,9 +7,9 @@ import { transcribe } from "./lib/transcribe";
 
 /** Developer checks for a real API key. Nothing in the app calls these. */
 export const models = internalAction({
-  args: { models: v.array(v.string()), notes: v.array(v.string()), now: v.number() },
+  args: { models: v.array(v.string()), notes: v.array(v.string()), now: v.number(), timeZone: v.string() },
   returns: v.any(),
-  handler: async (_ctx, { models, notes, now }) => {
+  handler: async (_ctx, { models, notes, now, timeZone }) => {
     const key = process.env.ASSEMBLYAI_API_KEY!;
     return await Promise.all(models.map(async (model) => ({
       model,
@@ -17,7 +17,7 @@ export const models = internalAction({
         const start = performance.now();
         try {
           const fields = await extractWithModel(note, key, model);
-          const { dueAt } = detailsFrom(fields, note, now, "Africa/Accra");
+          const { dueAt } = detailsFrom(fields, note, now, timeZone);
           return { ...fields, due: dueAt ? new Date(dueAt).toISOString().slice(11, 16) : null, ms: Math.round(performance.now() - start) };
         } catch (error) {
           return { error: String(error), detail: String((error as Error).cause ?? "") };

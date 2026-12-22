@@ -1,9 +1,9 @@
 import type { Doc } from "../_generated/dataModel";
 import * as messages from "./messages";
 
-export const DEMO_TRAVELLER = "Ama";
-export const DEMO_CONTACT = "Kofi";
-export const DEMO_DETAILS = { from: "Osu", to: "Madina", vehicle: "blue Corolla" };
+export const DEMO_TRAVELLER = "Maya";
+export const DEMO_CONTACT = "Sam";
+export const DEMO_DETAILS = { from: "the station", to: "Park Street", vehicle: "silver taxi" };
 
 export type DemoEvent = { type: string; at: number; dueAt?: number };
 export type DemoTrip = Pick<Doc<"trips">, "shareToken" | "status" | "dueAt" | "graceUntil" | "alertKind" | "alertedAt" | "alertCount">;
@@ -15,6 +15,8 @@ export function demoChats(demo: DemoTrip, events: DemoEvent[], timeZone: string)
   const contact: ChatMessage[] = [];
   // No ID is needed: demo buttons are sent with the share token instead.
   const base = { ...DEMO_DETAILS, ...demo, _id: "demo", isDemo: true } as unknown as Doc<"trips">;
+  // As in the real bot, only a help request can share sound.
+  const call = demo.alertKind === "help" ? messages.DEMO_CALL : undefined;
   let dueAt = demo.dueAt;
   let alerted = false;
   events.forEach((event, i) => {
@@ -30,12 +32,12 @@ export function demoChats(demo: DemoTrip, events: DemoEvent[], timeZone: string)
       case "missedAlert":
       case "helpAlert":
         alerted = true;
-        add(contact, messages.alert(trip, DEMO_TRAVELLER, timeZone, event.at));
-        return add(traveller, messages.alertDelivered(trip, DEMO_CONTACT));
-      case "repeatAlert": return add(contact, messages.alert(trip, DEMO_TRAVELLER, timeZone, event.at));
+        add(contact, messages.alert(trip, DEMO_TRAVELLER, timeZone, event.at, call));
+        return add(traveller, messages.alertDelivered(trip, DEMO_CONTACT, call));
+      case "repeatAlert": return add(contact, messages.alert(trip, DEMO_TRAVELLER, timeZone, event.at, call));
       case "acknowledged":
-        add(contact, messages.contactOnIt(trip, DEMO_TRAVELLER));
-        return add(traveller, messages.acknowledged(trip, DEMO_CONTACT));
+        add(contact, messages.contactOnIt(trip, DEMO_TRAVELLER, call));
+        return add(traveller, messages.acknowledged(trip, DEMO_CONTACT, call));
       case "safe":
       case "reached":
         if (!alerted) return add(traveller, messages.safeQuiet());
@@ -45,6 +47,9 @@ export function demoChats(demo: DemoTrip, events: DemoEvent[], timeZone: string)
   });
   return { traveller, contact };
 }
+
+/** What the contact gets once sound is on. */
+export const demoLive = (): messages.Message => messages.liveNow(DEMO_TRAVELLER, messages.DEMO_CALL);
 
 /** What the traveller sees before the demo starts. */
 export const demoConfirm = (now: number, tripLength: number) =>

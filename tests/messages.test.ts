@@ -28,7 +28,7 @@ test("names and places can't break the formatting", () => {
 test("pictures appear only once the website is public", () => {
   expect(toParams(message).link_preview_options).toEqual({ is_disabled: true });
   process.env.APP_URL = "https://example.com/";
-  expect(toParams(message).link_preview_options).toMatchObject({ url: "https://example.com/cards/alert.jpg" });
+  expect(toParams(message).link_preview_options).toMatchObject({ url: "https://example.com/cards/alert-2.jpg" });
 });
 
 test("an alert Telegram won't format is sent as plain words", async () => {
@@ -40,4 +40,14 @@ test("an alert Telegram won't format is sent as plain words", async () => {
   expect(refused).toBe(1);
   expect(h.last(CONTACT).text).toMatch(/^Ama hasn't checked in. Please call them now/);
   expect(h.last(TRAVELLER).text).toMatch(/^I've alerted Kofi/);
+});
+
+test("every picture a message can use is on the website", () => {
+  const files = Object.keys(import.meta.glob("../public/cards/*.jpg"));
+  process.env.APP_URL = "https://home.test";
+  for (const picture of ["welcome", "started", "alert", "safe"] as const) {
+    const { url } = toParams({ picture }).link_preview_options as { url: string };
+    expect(files).toContain(`../public${new URL(url).pathname}`);
+  }
+  delete process.env.APP_URL;
 });

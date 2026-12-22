@@ -92,7 +92,7 @@ export function Listen({ token }: { token: string }) {
         )}
       </dl>
       <p className="call-small">
-        A ringing phone could put {name} at risk. If you think they're in danger in Ghana, <a href="tel:112">call 112</a>.
+        A ringing phone could put {name} at risk. If you think they're in danger, call their local emergency number.
       </p>
     </main>
   );

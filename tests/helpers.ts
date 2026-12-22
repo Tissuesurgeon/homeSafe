@@ -107,6 +107,7 @@ export function setup() {
     const token = await invite();
     await say(CONTACT, `/start ${token}`);
     await press(CONTACT, "I agree");
+    await say(TRAVELLER, "/timezone Accra");
   };
   const startTrip = async (text = "Leaving Osu in a blue Corolla, going to Madina, home by 9.") => {
     await say(TRAVELLER, text);

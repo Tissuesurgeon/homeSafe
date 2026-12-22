@@ -18,7 +18,7 @@ export const read = internalAction({
     try {
       const apiKey = process.env.ASSEMBLYAI_API_KEY;
       if (!apiKey) throw new Error("ASSEMBLYAI_API_KEY is not set");
-      const transcript = await transcribe(await downloadFile(job.fileId), apiKey);
+      const transcript = await transcribe(await downloadFile(job.fileId), apiKey, job.timeZone);
       if (transcript) {
         result = {
           transcript: transcript.slice(0, 2000),

@@ -23,7 +23,12 @@ export default defineSchema({
     chatId: v.string(),
     name: v.string(),
     timeZone: v.string(),
-  }).index("by_telegramUserId", ["telegramUserId"]),
+    // Missing until they confirm their zone. No trip can be planned before that.
+    zoneSetAt: v.optional(v.number()),
+    zoneToken: v.optional(v.string()),
+    zoneTokenExpiresAt: v.optional(v.number()),
+  }).index("by_telegramUserId", ["telegramUserId"])
+    .index("by_zoneToken", ["zoneToken"]),
 
   contacts: defineTable({
     ownerId: v.id("users"),
@@ -66,6 +71,8 @@ export default defineSchema({
     lastLocation: v.optional(
       v.object({ lat: v.number(), lng: v.number(), at: v.number() }),
     ),
+    // The secret link to the page that sends the location.
+    locationToken: v.optional(v.string()),
     shareToken: v.string(),
     isDemo: v.boolean(),
     // Set when private details are deleted. The trip page closes at the same time.
@@ -78,7 +85,8 @@ export default defineSchema({
     .index("by_status_and_graceUntil", ["status", "graceUntil"])
     .index("by_status_and_nextAlertAt", ["status", "nextAlertAt"])
     .index("by_purgedAt_and_endedAt", ["purgedAt", "endedAt"])
-    .index("by_shareToken", ["shareToken"]),
+    .index("by_shareToken", ["shareToken"])
+    .index("by_locationToken", ["locationToken"]),
 
   // One row per Telegram update, so a redelivered update is handled only once.
   // The payload is cleared as soon as it has been handled.

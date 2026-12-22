@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { internalAction, internalMutation } from "./_generated/server";
-import { formatTime, parseArrival } from "./lib/time";
+import { findZone, formatTime, parseArrival, zoneName } from "./lib/time";
 import { randomToken } from "./lib/token";
 import { callTelegram, uploadBotPhoto } from "./lib/telegramApi";
 
@@ -35,7 +35,7 @@ export const dressBot = internalAction({
       short_description: "Text me when you get home. And if you don't, I'll tell someone you trust.",
     });
     await callTelegram("setMyDescription", {
-      description: "\"Text me when you get home.\"\n\nTell me where you're going and when you'll be back. I'll check that you got there. If you don't answer, I alert the person you chose.\n\nNot an emergency service. In an emergency in Ghana, call 112.",
+      description: "\"Text me when you get home.\"\n\nTell me where you're going and when you'll be back. I'll check that you got there. If you don't answer, I alert the person you chose.\n\nNot an emergency service. In an emergency, call your local emergency number.",
     });
     await callTelegram("setMyCommands", {
       commands: [
@@ -43,7 +43,9 @@ export const dressBot = internalAction({
         { command: "safe", description: "Say you're home" },
         { command: "cancel", description: "Cancel your trip" },
         { command: "contact", description: "Add or change your trusted contact" },
+        { command: "timezone", description: "Set your time zone" },
         { command: "stop", description: "Stop being someone's contact" },
+        { command: "privacy", description: "See or delete what I keep about you" },
       ],
     });
     await callTelegram("setChatMenuButton", { menu_button: { type: "commands" } });
@@ -81,8 +83,10 @@ export const selfCheck = internalMutation({
   handler: async () => {
     const now = Date.parse("2026-12-22T20:00:00Z");
     return {
-      accra: formatTime(parseArrival("home by 9", now, "Africa/Accra")!, "Africa/Accra"),
-      lagos: formatTime(now, "Africa/Lagos"),
+      zones: ["New York", "london", "Kolkata", "Auckland", "Accra", "Nowhere"].map((place) => {
+        const zone = findZone(place);
+        return zone ? [zone, zoneName(zone), formatTime(now, zone), new Date(parseArrival("home by 9", now, zone)!).toISOString()] : null;
+      }),
       tokensDiffer: randomToken() !== randomToken(),
       tokenLength: randomToken().length,
     };

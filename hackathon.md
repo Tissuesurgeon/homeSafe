@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** assemblyai-stt-3-7, gemma-4-31b (through AssemblyAI LLM Gateway)
 - **Started:** 2026-12-22T19:18:02Z
-- **Last updated:** 2026-12-22T22:35:50Z
+- **Last updated:** 2026-12-22T23:15:58Z
 
 ## Partner evidence
 
@@ -23,7 +23,7 @@
 
 ## Log
 
-### 2026-12-22 - working tree
+### 2026-12-22 - first build, released to production
 Proved the riskiest assumption first: a message with two buttons sent through
 Photon from a Convex Node action, and the tap received at our own Convex webhook
 (`convex/lib/sendTelegram.ts`, `convex/http.ts`). Then built the core trip:
@@ -40,8 +40,8 @@ for text. Then built the website: a landing page, a live trip page and a two-pho
 wording, and messages nobody (`convex/demo.ts`). The trip page shows no private IDs
 (`convex/tripPage.ts`). It closes 24 hours after the trip ends, when the route,
 voice note, transcript and location are deleted (`convex/retention.ts`).
-Redesigned both the site and the bot around a trotro with "Text me when you get
-home" painted on its back window (`src/Trotro.tsx`, `art/`). Bot messages now have
+Redesigned both the site and the bot around a van with "Text me when you get
+home" painted on its back window (`src/Van.tsx`, `art/`). Bot messages now have
 headlines, a trip summary, coloured buttons and pictures, and fall back to plain
 text if Telegram refuses the formatting (`convex/lib/messages.ts`,
 `convex/outboxNode.ts`). Deployed the site and backend to production. The bot now runs on
@@ -49,5 +49,12 @@ production too. Added live sound: after a help request, the traveller can let th
 what is happening. One-second pieces travel through Convex mutations and live
 queries, are deleted after about a minute, and can't affect the alert
 (`convex/live.ts`, `src/audio.ts`, `src/codec.ts`). Measured about 1.7 seconds
-behind between two desktop browsers. 119 automated tests cover these rules (`tests/`). Convex features:
+behind between two desktop browsers. Added `/privacy`, which shows what is kept and deletes it (`convex/privacy.ts`), a
+public privacy page, and the live sound step in the web demo (`src/Privacy.tsx`,
+`src/CallScreens.tsx`). Opened it up to the whole
+world: each traveller confirms their time zone before their first trip, through a page or
+`/timezone` (`convex/zone.ts`, `src/Zone.tsx`), and the site, bot and pictures no longer
+assume one country. After a
+trip starts, one tap lets the phone share its location while the page is open
+(`convex/location.ts`, `src/Location.tsx`, `src/position.ts`). 154 automated tests cover these rules (`tests/`). Convex features:
 schema, indexes, queries, mutations, actions, HTTP action, crons, scheduled functions.

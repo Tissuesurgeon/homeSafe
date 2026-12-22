@@ -2,7 +2,7 @@
 
 HomeSafe is a Telegram bot that alerts someone you trust if you don't confirm you got home.
 
-You send a voice note such as "Leaving Osu in a blue Corolla, going to Madina, home by 9." At 9:00 pm the bot asks "Home safe?" If you don't answer within 10 minutes, it sends your trusted contact the trip details, your voice note and your last shared location.
+You send a voice note such as "Leaving the station in a silver taxi, going to Park Street, home by 9." At 9:00 pm the bot asks "Home safe?" If you don't answer within 10 minutes, it sends your trusted contact the trip details, your voice note and your last shared location.
 
 ## Instructions for Claude Code
 
@@ -172,7 +172,7 @@ Rules that must always hold:
 
 1. Get the voice file from Telegram and send it to AssemblyAI.
 2. Ask the model for structured output only: `from`, `to`, `vehicle`, `arrivalPhrase`. A missing detail is an empty string, because some gateway models reject nullable fields. The default model is `gemma-4-31b`, the only one with structured output that this account can use without paying.
-3. Code calculates the actual time. "By 9" means the next 9 o'clock, morning or evening, in the user's time zone. The default zone is `Africa/Accra`.
+3. Code calculates the actual time. "By 9" means the next 9 o'clock, morning or evening, in the user's time zone. Each traveller confirms their zone before their first trip, so there is no assumed zone.
 4. If the time is missing or unclear, show 30 min, 1 hour and 2 hours.
 5. If transcription fails, ask the user to type the trip. If the model fails, use the plain-code parser.
 6. Always show the confirm screen. The timer starts only after Start trip is tapped.
@@ -218,7 +218,7 @@ Both alerts also include the route, vehicle, expected time, voice note, and last
 
 **Contact invites:** Telegram bots can't message a stranger first. The user forwards `https://t.me/<bot_username>?start=c_<token>`. The contact opens it, taps Start and agrees. Tokens are random, work once and expire after 7 days. No trip can start until the contact is active.
 
-**Live location:** A bot button can request only a single location point. After a trip starts, explain how to share live location: paperclip, Location, Share Live Location.
+**Location:** After a trip starts, the bot offers "Allow my location". It opens `/location/:locationToken`, which asks the phone for permission and sends one point every 15 seconds while the page is open. Telegram's live location still works, and is the way to get updates with the phone locked. The newest point wins. Location is optional and never affects a trip's status or timers.
 
 ## Data model
 
@@ -279,7 +279,7 @@ Both alerts also include the route, vehicle, expected time, voice note, and last
 - The contact sees trip details only if an alert goes out.
 - Tell users that AssemblyAI transcribes voice notes. Its free plan has no opt-out from using submitted data to improve its models, so upgrade and opt out before real users join.
 - Don't send names, locations or transcripts to Sentry.
-- State in the bot and on the website: "HomeSafe is not an emergency service. It needs Telegram and an internet connection. In an emergency in Ghana, call 112."
+- State in the bot and on the website: "HomeSafe is not an emergency service. It needs Telegram and an internet connection. In an emergency, call your local emergency number."
 
 ## Environment variables
 
@@ -349,7 +349,7 @@ HomeSafe/
 ### Phase 2: voice (Thursday)
 - [ ] AssemblyAI transcription and detail extraction
 - [ ] Time calculation and missing-time buttons
-- [ ] Test with real Ghanaian speakers, including noisy recordings
+- [ ] Test with real speakers of different accents, including noisy recordings
 
 **Done when:** the example voice note produces the right confirm screen, and a failed transcription asks for text.
 
@@ -394,3 +394,11 @@ HomeSafe/
 - Help alerts say "Listen before you call", because a ringing phone could put the traveller at risk. Missed check-in alerts still say to call.
 - Sound is 16 kHz, compressed to about 8 KB a second. Each piece is deleted after about a minute, and all of it when the trip ends. One start lasts 30 minutes.
 - Demo trips never create a call.
+
+## Worldwide use
+
+- HomeSafe is for people everywhere. The website, bot and README use no country-specific places or emergency numbers.
+- Telegram doesn't give a time zone. The bot asks once, through a page that reads it from the phone (`/zone/:token`), or by typing `/timezone London`. No trip can be planned before that.
+- Changing zone never moves a running trip. It clears the time on a trip that hasn't started, and asks again.
+- Check-in and alert times name the zone, because the contact may be in another country.
+- Voice notes and typed trips are English only for now.

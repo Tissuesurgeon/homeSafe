@@ -32,7 +32,8 @@ export const timingsFor = (trip: { isDemo: boolean }) => (trip.isDemo ? DEMO : N
 
 export const DRAFT_EXPIRY = 30 * MINUTE;
 export const INVITE_EXPIRY = 7 * DAY;
-export const DEFAULT_TIME_ZONE = "Africa/Accra";
+/** Only a placeholder. Travellers confirm their own zone before their first trip. */
+export const DEFAULT_TIME_ZONE = "UTC";
 
 /** Waits before each retry of a failed message. The last one repeats. */
 export const RETRY_DELAYS = [5 * SECOND, 15 * SECOND, 45 * SECOND, MINUTE];

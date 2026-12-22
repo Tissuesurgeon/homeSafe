@@ -19,10 +19,10 @@ describe("the main journey", () => {
   test("ignored trip alerts the contact, then 'I'm safe' sends the all-clear", async () => {
     await h.say(TRAVELLER, "Leaving Osu in a blue Corolla, going to Madina, home by 9.");
     expect(h.last(TRAVELLER).text).toBe(
-      "Have I got this right? Trip: Osu to Madina In: blue Corolla I check on you: at 9:00 pm No answer? I alert Kofi: at 9:10 pm",
+      "Have I got this right? Trip: Osu to Madina In: blue Corolla I check on you: at 9:00 pm, Accra time No answer? I alert Kofi: at 9:10 pm",
     );
     await h.press(TRAVELLER, "Start trip");
-    expect(h.last(TRAVELLER).text).toMatch(/^Go well. I'll check on you at 9:00 pm/);
+    expect(h.last(TRAVELLER).text).toMatch(/^Safe travels. I'll check on you at 9:00 pm, Accra time/);
 
     await h.advance(60 * MIN);
     expect(h.last(TRAVELLER).text).toBe("Home safe?");
@@ -32,7 +32,7 @@ describe("the main journey", () => {
 
     await h.advance(5 * MIN);
     expect((await h.trip()).status).toBe("alerted");
-    expect(h.last(CONTACT).text).toContain("Ama hasn't checked in. Please call them now. They expected to be home by 9:00 pm.");
+    expect(h.last(CONTACT).text).toContain("Ama hasn't checked in. Please call them now. They expected to be home by 9:00 pm, Accra time.");
     expect(h.last(CONTACT).text).toContain("Trip: Osu to Madina In: blue Corolla");
     expect(h.last(TRAVELLER).text).toBe("I've alerted Kofi. Tap below when you're safe.");
 
@@ -128,7 +128,7 @@ describe("the main journey", () => {
   test("the contact can close the trip after reaching them", async () => {
     await h.startTrip();
     await h.press(TRAVELLER, "Send help now");
-    expect(h.last(CONTACT).text).toContain("Ama asked for help. Please call them now. They tapped the help button at 8:00 pm.");
+    expect(h.last(CONTACT).text).toContain("Ama asked for help. Please call them now. They tapped the help button at 8:00 pm, Accra time.");
     await h.press(CONTACT, "I've reached them");
     expect((await h.trip()).status).toBe("safe");
     expect(h.last(TRAVELLER).text).toContain("Kofi says they've reached you");
@@ -163,7 +163,7 @@ describe("the main journey", () => {
     await h.say(TRAVELLER, "Going to Madina");
     expect(h.last(TRAVELLER).text).toMatch(/^When should I check on you\?/);
     await h.press(TRAVELLER, "1 hour");
-    expect(h.last(TRAVELLER).text).toMatch(/Going to: Madina I check on you: at 9:00 pm/);
+    expect(h.last(TRAVELLER).text).toMatch(/Going to: Madina I check on you: at 9:00 pm, Accra time/);
   });
 
   test("a stale confirm screen can't start a trip in the past", async () => {

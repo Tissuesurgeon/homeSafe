@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { openMic, type Mic, type MicProblem } from "./audio";
+import { sendPoint, useLocationSender } from "./position";
 import { Notice, useNow, useTitle } from "./shared";
 import { useAwake, useCallPage } from "./telegram";
 
@@ -33,6 +34,9 @@ export function Live({ token }: { token: string }) {
   useTitle("Live sound | HomeSafe");
   useCallPage(live ? "#0d0503" : "#a33a22");
   useAwake(live);
+
+  // Only if they allowed it before. This page never asks.
+  useLocationSender(live, useCallback((point) => sendPoint(api.live.locate, token, point), [token]), true);
 
   const close = useCallback((why: string | null) => {
     mic.current?.stop();
@@ -101,7 +105,7 @@ export function Live({ token }: { token: string }) {
   }, [live, now, close]);
 
   if (call === undefined) return <Notice title="Opening..."><p>This needs an internet connection.</p></Notice>;
-  if (call === null) return <Notice title="This link has closed."><p>If you need help in Ghana, <a href="tel:112">call 112</a>.</p></Notice>;
+  if (call === null) return <Notice title="This link has closed."><p>If you need help, call your local emergency number.</p></Notice>;
   const { contactName } = call;
   if (call.ended) return <Notice title="Sound is off."><p>Your trip has ended, and the sound has been deleted. You can close this page.</p></Notice>;
 
@@ -129,7 +133,7 @@ export function Live({ token }: { token: string }) {
         {busy ? "Starting..." : "Turn on my microphone"}
       </button>
       <p className="mic-small">
-        Sound is deleted after about a minute. HomeSafe is not an emergency service. In Ghana, <a href="tel:112">call 112</a>.
+        Sound is deleted after about a minute. HomeSafe is not an emergency service. In an emergency, call your local emergency number.
       </p>
     </main>
   );

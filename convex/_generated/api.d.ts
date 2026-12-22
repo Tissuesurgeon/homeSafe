@@ -26,9 +26,11 @@ import type * as lib_time from "../lib/time.js";
 import type * as lib_token from "../lib/token.js";
 import type * as lib_transcribe from "../lib/transcribe.js";
 import type * as live from "../live.js";
+import type * as location from "../location.js";
 import type * as outbox from "../outbox.js";
 import type * as outboxNode from "../outboxNode.js";
 import type * as people from "../people.js";
+import type * as privacy from "../privacy.js";
 import type * as retention from "../retention.js";
 import type * as setup from "../setup.js";
 import type * as telegramCalls from "../telegramCalls.js";
@@ -38,6 +40,7 @@ import type * as trips from "../trips.js";
 import type * as updates from "../updates.js";
 import type * as voice from "../voice.js";
 import type * as voiceCheck from "../voiceCheck.js";
+import type * as zone from "../zone.js";
 
 import type {
   ApiFromModules,
@@ -64,9 +67,11 @@ declare const fullApi: ApiFromModules<{
   "lib/token": typeof lib_token;
   "lib/transcribe": typeof lib_transcribe;
   live: typeof live;
+  location: typeof location;
   outbox: typeof outbox;
   outboxNode: typeof outboxNode;
   people: typeof people;
+  privacy: typeof privacy;
   retention: typeof retention;
   setup: typeof setup;
   telegramCalls: typeof telegramCalls;
@@ -76,6 +81,7 @@ declare const fullApi: ApiFromModules<{
   updates: typeof updates;
   voice: typeof voice;
   voiceCheck: typeof voiceCheck;
+  zone: typeof zone;
 }>;
 
 /**

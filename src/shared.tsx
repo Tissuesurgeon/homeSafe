@@ -12,11 +12,20 @@ export function Logo() {
   );
 }
 
+export function SiteLinks() {
+  return (
+    <nav className="site-links" aria-label="Site">
+      <a href="/">Home</a><a href="/demo">Demo</a><a href="/privacy">Privacy</a>
+      <a href="https://github.com/Tissuesurgeon/homeSafe">Source code</a>
+    </nav>
+  );
+}
+
 export function Safety() {
   return (
     <p className="safety">
       HomeSafe is not an emergency service. It needs Telegram and an internet connection. In an
-      emergency in Ghana, <a href="tel:112">call 112</a>.
+      emergency, call your local emergency number.
     </p>
   );
 }

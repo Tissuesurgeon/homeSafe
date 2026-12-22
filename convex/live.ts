@@ -6,6 +6,7 @@ import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } fr
 import { KEEP_SOUND, LIVE_MAX, MAX_RINGS, RING_EVERY } from "./config";
 import * as messages from "./lib/messages";
 import { randomToken } from "./lib/token";
+import { pointArgs, pointResult, receivePoint } from "./location";
 import { enqueueMessage } from "./outbox";
 import { loadPeople } from "./people";
 
@@ -88,6 +89,16 @@ export const start = mutation({
     if (!call || call.endedAt) return false;
     await ctx.db.patch("calls", call._id, { until: Date.now() + LIVE_MAX, stoppedAt: undefined });
     return true;
+  },
+});
+
+/** Someone who already allowed their location keeps sending it while the sound is on. */
+export const locate = mutation({
+  args: { token: v.string(), ...pointArgs },
+  returns: pointResult,
+  handler: async (ctx, { token, ...point }) => {
+    const call = await byMic(ctx, token);
+    return await receivePoint(ctx, call && !call.endedAt ? await ctx.db.get("trips", call.tripId) : null, point);
   },
 });
 

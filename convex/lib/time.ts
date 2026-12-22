@@ -41,6 +41,42 @@ export function formatTime(at: number, timeZone: string): string {
     .replace(/\s?([AP])M$/i, (_m, half: string) => ` ${half.toLowerCase()}m`);
 }
 
+/** The zone's proper name if it is real, or null. Fixed offsets are refused: they miss clock changes. */
+export function cleanZone(input: string): string | null {
+  if (!/^(UTC|GMT|[A-Za-z]+(\/[A-Za-z0-9_+-]+){1,2})$/i.test(input) || input.length > 64) return null;
+  if (/^etc\/.*\d/i.test(input)) return null;
+  try {
+    return new Intl.DateTimeFormat("en-US", { timeZone: input }).resolvedOptions().timeZone;
+  } catch {
+    return null;
+  }
+}
+
+const REGIONS = ["Europe", "America", "Asia", "Africa", "Australia", "Pacific", "Atlantic", "Indian"];
+
+/** Understands "Europe/London", "london" and "New York". */
+export function findZone(text: string): string | null {
+  const input = text.trim().replace(/\s+/g, "_");
+  const city = OLD_NAMES_BY_NEW[input.toLowerCase()] ?? input;
+  return cleanZone(input) ?? REGIONS.map((r) => cleanZone(`${r}/${city}`)).find(Boolean) ?? null;
+}
+
+// Some systems still report a city by its former name.
+const NEW_NAMES: Record<string, string> = {
+  Calcutta: "Kolkata", Saigon: "Ho Chi Minh City", Kiev: "Kyiv", Rangoon: "Yangon", Katmandu: "Kathmandu",
+  Godthab: "Nuuk", Faeroe: "Faroe",
+};
+const OLD_NAMES_BY_NEW: Record<string, string> = Object.fromEntries(
+  Object.entries(NEW_NAMES).map(([old, name]) => [name.toLowerCase().replaceAll(" ", "_"), old]),
+);
+
+/** "London time", for "Europe/London". */
+export function zoneName(timeZone: string): string {
+  if (/^(Etc\/)?(UTC|GMT|UCT|Universal|Zulu|Greenwich)$/i.test(timeZone)) return "UTC";
+  const city = timeZone.split("/").at(-1)!;
+  return `${NEW_NAMES[city] ?? city.replaceAll("_", " ")} time`;
+}
+
 export function formatAge(ms: number): string {
   const minutes = Math.floor(Math.max(0, ms) / MINUTE);
   if (minutes < 1) return "less than a minute ago";

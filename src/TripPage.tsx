@@ -1,7 +1,7 @@
 import { useConvexConnectionState, useQuery } from "convex/react";
 import { useEffect } from "react";
 import { api } from "../convex/_generated/api";
-import { formatAge, formatTime } from "../convex/lib/time";
+import { formatAge, formatTime, zoneName } from "../convex/lib/time";
 import { countdown, Logo, Notice, Safety, useNow, useTitle } from "./shared";
 
 export function TripPage({ token }: { token: string }) {
@@ -96,6 +96,7 @@ export function TripPage({ token }: { token: string }) {
             </div>
           )}
         </dl>
+        <p className="trip-zone">Times are in {name}'s time zone: {zoneName(trip.timeZone)}.</p>
       </main>
       <footer className="foot"><Safety /></footer>
     </div>

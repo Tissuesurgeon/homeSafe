@@ -77,6 +77,18 @@ export const sweep = internalMutation({
       .withIndex("by_at", (q) => q.lte("at", now - KEEP_SOUND)).take(300);
     for (const row of oldSound) await ctx.db.delete("sound", row._id);
 
+    // Records of ordinary replies hold a chat ID, so they go after a day too.
+    const oldReplies = await ctx.db.query("outbox")
+      .withIndex("by_tripId", (q) => q.eq("tripId", undefined).lt("_creationTime", now - KEEP_AFTER_END))
+      .take(300);
+    for (const row of oldReplies) await ctx.db.delete("outbox", row._id);
+
+    // Update IDs are kept only to spot repeats. One that failed still holds its message.
+    const oldUpdates = await ctx.db.query("updates")
+      .withIndex("by_creation_time", (q) => q.lt("_creationTime", now - 2 * KEEP_AFTER_END))
+      .take(300);
+    for (const row of oldUpdates) await ctx.db.delete("updates", row._id);
+
     // Messages whose sender crashed, or whose retry never ran.
     const lost = await ctx.db.query("outbox")
       .withIndex("by_status_and_nextTryAt", (q) => q.eq("status", "sending").lte("nextTryAt", now))

@@ -28,9 +28,13 @@ type Props = {
   alarmed?: boolean;
   busy?: boolean;
   onTap?: (action: string) => void;
+  /** Opens one of the live sound pages: "live" or "listen". */
+  onPage?: (page: string) => void;
+  /** Covers the chat, as a page opened from Telegram does. */
+  screen?: ReactNode;
 };
 
-export function Phone({ owner, role, messages, intro, empty, alarmed, busy, onTap }: Props) {
+export function Phone({ owner, role, messages, intro, empty, alarmed, busy, onTap, onPage, screen }: Props) {
   const log = useRef<HTMLDivElement>(null);
   const count = messages.length;
   useEffect(() => {
@@ -47,7 +51,8 @@ export function Phone({ owner, role, messages, intro, empty, alarmed, busy, onTa
         <strong>{owner}'s phone</strong>
         <span>{role}</span>
       </header>
-      <div className="chat" ref={log} role="log" aria-live="polite" tabIndex={0} aria-label={`Messages on ${owner}'s phone`}>
+      {screen}
+      <div className="chat" hidden={Boolean(screen)} ref={log} role="log" aria-live="polite" tabIndex={0} aria-label={`Messages on ${owner}'s phone`}>
         {intro}
         {!intro && count === 0 && <p className="chat-empty">{empty}</p>}
         {messages.map((m, i) => (
@@ -58,7 +63,9 @@ export function Phone({ owner, role, messages, intro, empty, alarmed, busy, onTa
               <div className="keys" key={r}>
                 {row.map((b) => {
                   const look = `key${b.style ? ` key-${b.style}` : ""}`;
-                  if ("page" in b) return null; // live sound isn't part of the demo
+                  if ("page" in b) {
+                    return <button key={b.text} className={look} type="button" disabled={!onPage} onClick={() => onPage?.(b.page)}>{b.text}</button>;
+                  }
                   return "url" in b ? (
                     <a key={b.text} className={look} href={b.url} target="_blank" rel="noreferrer">{b.text}</a>
                   ) : (
