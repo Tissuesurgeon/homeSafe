@@ -56,5 +56,7 @@ world: each traveller confirms their time zone before their first trip, through 
 `/timezone` (`convex/zone.ts`, `src/Zone.tsx`), and the site, bot and pictures no longer
 assume one country. After a
 trip starts, one tap lets the phone share its location while the page is open
-(`convex/location.ts`, `src/Location.tsx`, `src/position.ts`). 154 automated tests cover these rules (`tests/`). Convex features:
+(`convex/location.ts`, `src/Location.tsx`, `src/position.ts`). 154 automated tests cover these rules (`tests/`).
+Rewrote the README to explain why HomeSafe matters, with pictures from the live demo (`docs/`).
+The home page now says what HomeSafe is, when to use it and how to set it up (`src/Landing.tsx`). Convex features:
 schema, indexes, queries, mutations, actions, HTTP action, crons, scheduled functions.

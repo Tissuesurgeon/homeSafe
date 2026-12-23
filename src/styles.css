@@ -118,6 +118,30 @@ a { color: var(--brick); text-underline-offset: 0.2em; }
 .tarmac::after { content: ""; position: absolute; inset: auto 0 1rem; height: 0.4rem; background: repeating-linear-gradient(90deg, var(--white) 0 4rem, transparent 4rem 7.5rem); }
 
 .evening { padding: clamp(4rem, 9vw, 7.5rem) var(--gutter); background: var(--white); }
+/* What it is, in one screen, before any detail. */
+.what { display: grid; gap: clamp(2.5rem, 5vw, 4.5rem); padding: clamp(3.5rem, 8vw, 7rem) var(--gutter); background: var(--sky); }
+.what h2, .setup h2 { font-size: clamp(2.4rem, 1.2rem + 5vw, 5.25rem); font-weight: 900; letter-spacing: -0.035em; line-height: 0.96; }
+.what h2, .what h3 { color: var(--brick); }
+.what-words { display: grid; align-content: start; gap: 1.25rem; }
+.idea, .when ul, .setup ol { list-style: none; margin: 0; padding: 0; }
+.idea { counter-reset: idea; display: grid; align-content: start; gap: clamp(1.75rem, 3vw, 2.5rem); }
+.idea li { counter-increment: idea; display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); column-gap: 1.1rem; }
+.idea li::before { content: counter(idea); grid-row: span 2; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 0.9rem 0.9rem 0.3rem 0.3rem; background: var(--brick); color: var(--white); font-size: 1.5rem; font-weight: 800; }
+.idea h3 { font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem); font-weight: 800; }
+.idea p { margin-top: 0.4rem; max-width: 34em; font-size: 1.1rem; }
+.when h3 { font-size: 1.35rem; font-weight: 700; margin-bottom: 0.75rem; }
+.when ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); column-gap: 3rem; }
+.when li { padding: 0.8rem 0; border-top: 1px solid var(--sky-deep); font-size: 1.1rem; }
+@media (min-width: 60rem) { .what { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .when { grid-column: 1 / -1; } }
+
+.setup { display: grid; justify-items: start; gap: clamp(2rem, 4vw, 3.25rem); padding: clamp(3.5rem, 8vw, 7rem) var(--gutter); background: var(--brick); color: var(--white); }
+.setup h2 { max-width: 11em; }
+.setup ol { display: grid; gap: 2rem clamp(2rem, 4vw, 4rem); }
+.setup h3 { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+.setup p { max-width: 32em; font-size: 1.1rem; }
+.setup :focus-visible { outline-color: var(--white); }
+@media (min-width: 60rem) { .setup ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
 .evening h2, .quiet h2 { font-size: clamp(2.2rem, 1.2rem + 4.2vw, 4.75rem); font-weight: 900; letter-spacing: -0.035em; line-height: 0.98; color: var(--brick); }
 .evening h2 { text-align: center; }
 .journey { position: relative; max-width: 68rem; margin: clamp(2.5rem, 6vw, 5rem) auto 0; view-timeline: --journey; }

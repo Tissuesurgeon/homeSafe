@@ -369,7 +369,8 @@ HomeSafe/
 - [ ] Commit the final `hackathon.md`, with the builder's approval
 - [ ] Open the live URL and repo in a private browser window to confirm both are public
 - [ ] Check the repo contains no secrets, then make it public
-- [ ] One-minute video showing the alert arrive
+- [x] README explains what HomeSafe is and why it matters, with pictures. The form has no place for a video
+- [ ] Submission screenshot: `docs/alert.png`
 - [ ] The builder submits at https://buildbreak.sh/submit, choosing only partners the code proves
 
 ## Tests that must pass

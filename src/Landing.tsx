@@ -27,12 +27,35 @@ const STEPS: Stop[] = [
   { time: "9:31", step: "When you're safe", you: "You tap I'm safe, or your contact taps I've reached them. Either one ends the alert.", contact: <Bubble message={bot.allClearContact(DEMO_TRAVELLER)} /> },
 ];
 
-const KNOW: [string, string][] = [
-  ["It works wherever Telegram does", "You and your contact both need Telegram and an internet connection. There's no app to install and nothing to pay."],
-  ["Your location is optional", "After you start a trip, the bot can ask your phone for your location. Your contact sees the last point only if there's an alert. It updates while the HomeSafe page is open. To keep it going with your phone locked, use Telegram's live location."],
-  ["It keeps your time", "You confirm your time zone once, so \"home by 9\" means 9 where you are. If you travel, send /timezone to change it."],
-  ["It understands English for now", "Voice notes and typed trips both need to be in English."],
-  ["It isn't an emergency service", "HomeSafe tells the person you chose. It doesn't contact the police or an ambulance. In an emergency, call your local emergency number."],
+const IDEA: [string, string][] = [
+  ["You say when you'll be home.", "Send the bot a voice note or a message before you set off."],
+  ["It asks if you made it.", "Tap I'm safe, and that's the end of it. Nobody else is told."],
+  ["No answer? It tells your person.", "Someone you chose gets your route, your vehicle and, if you allowed it, your last location."],
+];
+
+const WHEN = [
+  "You're heading home late, or alone",
+  "You're getting into a taxi or a shared ride",
+  "You're meeting someone for the first time",
+  "You're finding your way around a new place",
+  "Someone at home would otherwise wait up for you",
+];
+
+const SETUP: [string, string][] = [
+  ["Choose your person", "Open the bot and send your invite to someone you'd want to come looking for you. They have to agree first."],
+  ["Set your time zone", "Once is enough. It makes \"home by 9\" mean 9 where you are."],
+  ["Send your first trip", "Say where you're going and when you'll be home. Check what the bot understood, then tap Start trip."],
+];
+
+const ASKED: [string, string][] = [
+  ["Do we both need Telegram?", "Yes. You and your contact both need Telegram and an internet connection. There's no other app to install."],
+  ["What does it cost?", "Nothing. HomeSafe is free."],
+  ["Will it bother my contact?", "Only if you don't answer, or you ask for help. If you get home and say so, they never hear about the trip."],
+  ["What if I'm just running late?", "Tap 15 more minutes, and the bot checks on you later. If an alert has already gone out, tap I'm safe and your contact is told."],
+  ["What if my phone dies?", "Once your trip has started, the alert still goes out. The countdown runs on our servers, not on your phone."],
+  ["Does it follow where I go?", "No. Location is optional, and we keep only the latest point, never your path. Your contact sees it only if there's an alert. It updates while the HomeSafe page is open. To keep it going with your phone locked, use Telegram's live location."],
+  ["Does it call the police or an ambulance?", "No. HomeSafe isn't an emergency service. It tells the person you chose. In an emergency, call your local emergency number."],
+  ["Which languages does it understand?", "Only English for now, for both voice notes and typed trips. It works in any time zone."],
 ];
 
 const Side = ({ who, step, children }: { who: "You" | "Your contact"; step?: string; children: ReactNode }) => (
@@ -56,7 +79,7 @@ export function Landing() {
           <Van slogan={<h1>Text me when <em>you get home</em></h1>}>
             <p className="lede">
               HomeSafe is a free Telegram bot that checks you got home. If you don't answer, it
-              tells someone you trust.
+              messages someone you trust.
             </p>
             <div className="actions">
               <a className="btn btn-light" href={BOT_URL}>Open in Telegram</a>
@@ -67,11 +90,32 @@ export function Landing() {
         <div className="tarmac" aria-hidden="true" />
       </div>
 
+      <section className="what" aria-labelledby="what-title">
+        <div className="what-words">
+          <h2 id="what-title">What is HomeSafe?</h2>
+          <p className="lede">
+            You know when a friend says "text me when you get home"? It only works if they notice
+            that the text never came. They might be asleep. They might think you forgot.
+          </p>
+          <p className="lede">
+            <strong>HomeSafe does the noticing.</strong> It's a chat in Telegram that expects you
+            home at a time you choose, and tells someone if you don't answer.
+          </p>
+        </div>
+        <ol className="idea">
+          {IDEA.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}
+        </ol>
+        <div className="when">
+          <h3>Use it when</h3>
+          <ul>{WHEN.map((w) => <li key={w}>{w}</li>)}</ul>
+        </div>
+      </section>
+
       <section className="evening" aria-labelledby="evening-title">
-        <h2 id="evening-title">How it works</h2>
+        <h2 id="evening-title">One trip, minute by minute</h2>
         <p className="evening-who">
-          You tell the bot where you're going and when you'll be home. Here, you're {DEMO_TRAVELLER}, and
-          the person you chose is {DEMO_CONTACT}.
+          Say you're {DEMO_TRAVELLER}, due home at 9, and the person you chose is {DEMO_CONTACT}. This is what
+          each of you sees if you don't answer.
         </p>
         <div className="journey">
           <div className="lane" aria-hidden="true"><TopVan /></div>
@@ -137,9 +181,15 @@ export function Landing() {
         </div>
       </section>
 
+      <section className="setup" aria-labelledby="setup-title">
+        <h2 id="setup-title">Set it up before you need it</h2>
+        <ol>{SETUP.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol>
+        <a className="btn btn-light" href={BOT_URL}>Open in Telegram</a>
+      </section>
+
       <section className="know" aria-labelledby="know-title">
-        <h2 id="know-title">Good to know</h2>
-        <dl>{KNOW.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
+        <h2 id="know-title">Questions you might have</h2>
+        <dl>{ASKED.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
       </section>
 
       <footer className="last-stop">

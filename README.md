@@ -2,24 +2,62 @@
 
 ![The back of a van, with "Text me when you get home" painted on the window](public/cards/welcome-2.jpg)
 
-"Text me when you get home." HomeSafe is a Telegram bot for the times you don't.
+"Text me when you get home." People say it all over the world. HomeSafe is for the night the text never comes.
 
-Tell it where you're going and when you'll be back. It checks that you got there. If you don't answer, it alerts the person you chose.
+It's a Telegram bot. Tell it where you're going and when you'll be home, and it checks that you got there. If you don't answer, it alerts someone you trust, with your route, your vehicle and, if you shared it, your last location.
 
-- **Try the demo, no Telegram needed:** https://bold-otter-71.convex.site/demo
+- **See an alert happen in 30 seconds, no Telegram needed:** https://bold-otter-71.convex.site/demo
 - **Use the bot:** https://t.me/homesafeee_bot
-- **What we keep, and for how long:** https://bold-otter-71.convex.site/privacy
+- **Read what we keep, and for how long:** https://bold-otter-71.convex.site/privacy
 
 > HomeSafe is not an emergency service. It needs Telegram and an internet connection. In an emergency, call your local emergency number.
+
+## Why it matters
+
+In [Gallup's 2025 Global Safety Report](https://www.prnewswire.com/in/news-releases/global-safety-ratings-reach-record-high-302560123.html), 67% of women and 78% of men worldwide said they feel safe walking alone at night where they live. That leaves about one woman in three, and one man in five, who didn't say so.
+
+Many of us already have a safety plan: we ask a friend to text when they're home. It's a kind habit with a weak spot. **It only works if someone notices that the text never came.**
+
+- The friend waiting may have fallen asleep.
+- They may think you forgot, and not want to fuss.
+- When they do start to worry, they may not know which way you went, what you were travelling in, or when you should have arrived.
+
+HomeSafe turns that silence into a message. At a time you chose, someone who agreed to help is told that you haven't checked in, and is given somewhere to start.
+
+It can't stop something from going wrong. It can mean that someone knows sooner.
+
+### Who it's for
+
+- Anyone going home late, or alone
+- Anyone getting into a taxi or a shared ride
+- Anyone meeting someone for the first time
+- Anyone finding their way around a new place
+- The person at home, who would rather not lie awake waiting for a text
+
+## See it work
+
+Maya is leaving the station and tells HomeSafe with a voice note. These pictures are from the [live demo](https://bold-otter-71.convex.site/demo), which runs the bot's own trip rules with minutes shortened to seconds. Maya and Sam are made up.
+
+**1. HomeSafe asks Maya if she's home.** Sam hasn't been told anything, and won't be if she answers.
+
+![Two phones. Maya's shows the trip details and the question "Home safe?". Sam's says "Nothing yet. Sam doesn't know Maya is travelling."](docs/check-in.png)
+
+**2. Maya doesn't answer, even when asked again. Sam gets the alert.**
+
+![Sam's phone has turned red. It says "Maya hasn't checked in. Please call them now", with the route and the silver taxi.](docs/alert.png)
+
+**3. Or Maya asks for help herself, and lets Sam listen.** Her phone stays silent.
+
+![Maya's phone says "Sam is listening". Sam's phone says "You're hearing them live. They can't hear you."](docs/live-sound.png)
 
 ## How it works
 
 1. **Choose someone you trust.** They get an invite and must agree first.
 2. **Confirm your time zone once**, so "home by 9" means 9 where you are.
 3. **Send a voice note or a message**, such as "Leaving the station in a silver taxi, going to Park Street, home by 9."
-4. **Check the details and tap Start trip.** From here the countdown runs on the server, so a dead phone can't stop it.
-5. **Allow your location, if you want to.** If there's an alert, your contact sees where you last were.
-6. **Tap I'm safe when you're home.** Your contact never hears about the trip.
+4. **Check the details and tap Start trip.** The countdown runs on the server, so a dead phone can't stop it.
+5. **Allow your location, if you want to.** Saying no never stops a trip or an alert.
+6. **Tap I'm safe when you're home.** Running late? Tap *15 more minutes*.
 
 If you don't answer:
 
@@ -27,22 +65,60 @@ If you don't answer:
 |---|---|
 | At your arrival time | The bot asks if you're home |
 | 5 minutes later | It asks again |
-| 10 minutes after your arrival time | Your contact gets your route, vehicle, voice note and last location |
+| 10 minutes after your arrival time | Your contact gets your route and vehicle, plus your voice note and last location if you sent them |
 | Every 5 minutes after that | The alert repeats, up to 3 alerts in all, until someone responds |
 
-**In trouble now?** *Send help now* alerts your contact straight away. You can then let them listen through your phone's microphone, while your phone stays silent.
+Your contact can tap *I'm on it*, so you know they've seen the alert, and *I've reached them* once they have. If you tap *I'm safe*, they get the all-clear.
+
+**In trouble now?** *Send help now* alerts your contact straight away, without waiting for your arrival time. You can then let them listen through your phone's microphone.
+
+## What makes it different
+
+- **Doing nothing is what raises the alarm.** You don't have to reach your phone, unlock it or press anything.
+- **No new app.** It works in Telegram, for you and for your contact.
+- **A good night stays private.** If you get home, your contact never hears about the trip.
+- **Your contact has said yes.** Nobody is signed up without agreeing, and they can leave at any time with `/stop`.
+- **You can just say it.** One voice note is enough to plan a trip.
+
+## Privacy
+
+Safety shouldn't mean being tracked, so HomeSafe keeps little and deletes most of it quickly.
+
+| What | How long it's kept |
+|---|---|
+| Route, vehicle, and the words of your voice note | 24 hours after the trip ends |
+| Location: only the latest point, and only if you allow it | 24 hours after the trip ends |
+| Live sound: only after you ask for help and turn it on | About a minute |
+| Your Telegram name and ID, time zone, contact, and when each trip ended | Until you delete it |
+
+Send `/privacy` to the bot to see what it holds about you, or to delete it. The [privacy page](https://bold-otter-71.convex.site/privacy) has the full list, including who else handles the data. One thing to know: on our current plan, AssemblyAI may use the voice notes it receives to improve its models. Typed trips avoid that.
 
 ## Built with
 
 | | What it does here | Where |
 |---|---|---|
-| [Convex](https://convex.dev) | Database, trip rules, timers, webhook, live pages and website hosting | `convex/` |
+| [Convex](https://convex.dev) | Database, trip rules, timers, webhook, live pages, live sound and website hosting | `convex/` |
 | [Photon](https://photon.codes) | Sends the bot's messages, through `spectrum-ts` | `convex/lib/sendTelegram.ts` |
 | [AssemblyAI](https://www.assemblyai.com) | Turns voice notes into text, and picks out the trip details through its LLM Gateway | `convex/lib/transcribe.ts`, `convex/lib/extractTrip.ts` |
 
 The website uses React and Vite.
 
+```mermaid
+flowchart TD
+  A[Voice note or message in Telegram] --> B[Convex webhook]
+  B -->|voice| C[AssemblyAI: words and trip details]
+  B -->|text| D[Trip rules and database in Convex]
+  C --> D
+  D <--> E[Timers, and a sweep every minute]
+  D --> F[Outbox, with retries]
+  F --> G[Photon]
+  G --> H[Traveller and trusted contact in Telegram]
+  D --> I[Live trip page and demo]
+```
+
 ## Built so the alert gets out
+
+An alert that fails quietly is worse than none, so most of the work went here.
 
 - **One function changes a trip's status** (`applyEvent` in `convex/trips.ts`), so two taps at the same moment can't leave it half-changed.
 - **Old timers do nothing.** Each timer carries the trip's version, which goes up when the trip changes.
@@ -50,12 +126,13 @@ The website uses React and Vite.
 - **Messages wait in an outbox** and are retried. Alerts keep retrying until the trip ends (`convex/outbox.ts`).
 - **No timer or alert depends on AI.** If a voice note can't be read, the bot asks you to type.
 - **Sound can't hold up an alert.** The alert goes out before the microphone page is offered.
+- **154 automated tests** cover these rules (`tests/`).
 
 ## Limits
 
 - The contact gets Telegram notifications, not a phone call. If Telegram is muted, they may miss them.
 - Live sound can stop if the traveller locks their phone or leaves the page. The listener is told when it does.
-- Location updates only while the HomeSafe location page is open. For updates with the phone locked, share live location in Telegram.
+- Location updates only while a HomeSafe location or live sound page is open. For updates with the phone locked, share live location in Telegram.
 - Each person has one trusted contact at a time.
 - Voice notes and typed trips are understood in English only.
 - Telegram has to be working for any message to arrive.
@@ -126,6 +203,7 @@ convex/        backend: trips, timers, outbox, voice notes, location, live sound
 convex/lib/    bot wording, time parsing, and calls to Telegram and AssemblyAI
 src/           website: landing page, demo, trip page, live sound, privacy
 tests/         automated tests
+docs/          pictures in this README
 art/           source for the bot's pictures
 hackathon.md   build log
 ```
