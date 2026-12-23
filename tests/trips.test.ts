@@ -19,10 +19,12 @@ describe("the main journey", () => {
   test("ignored trip alerts the contact, then 'I'm safe' sends the all-clear", async () => {
     await h.say(TRAVELLER, "Leaving Osu in a blue Corolla, going to Madina, home by 9.");
     expect(h.last(TRAVELLER).text).toBe(
-      "Have I got this right? Trip: Osu to Madina In: blue Corolla I check on you: at 9:00 pm, Accra time No answer? I alert Kofi: at 9:10 pm",
+      "Have I got this right? Trip: Osu to Madina In: blue Corolla I check on you: at 9:00 pm, Accra time No answer? I alert Kofi: at 9:10 pm When you start, I'll tell Kofi about this trip.",
     );
     await h.press(TRAVELLER, "Start trip");
     expect(h.last(TRAVELLER).text).toMatch(/^Safe travels. I'll check on you at 9:00 pm, Accra time/);
+    expect(h.last(CONTACT).text).toContain("Ama has started a trip. Ama should be home by 9:00 pm, Accra time.");
+    expect(h.last(CONTACT).text).toContain("Trip: Osu to Madina In: blue Corolla");
 
     await h.advance(60 * MIN);
     expect(h.last(TRAVELLER).text).toBe("Home safe?");
@@ -46,13 +48,48 @@ describe("the main journey", () => {
     expect(count(CONTACT, ALERT)).toBe(1);
   });
 
-  test("the contact hears nothing when the traveller is safe in time", async () => {
-    await h.startTrip();
+  test("on a normal trip the contact hears that it started and that it ended, and no more", async () => {
     const before = h.to(CONTACT).length;
+    await h.startTrip();
     await h.say(TRAVELLER, "I’m safe!");
     await h.advance(120 * MIN);
     expect((await h.trip()).status).toBe("safe");
+    const heard = h.to(CONTACT).slice(before);
+    expect(heard.map((m) => m.text.split(".")[0])).toEqual(["Ama has started a trip", "Ama is home safe"]);
+    expect(heard.flatMap((m) => Object.keys(m.buttons))).toEqual([]);
+    expect(h.last(TRAVELLER).text).toBe("Welcome home. Glad you're safe. I'm telling Kofi that you're home.");
+  });
+
+  test("the contact hears about a new time and a cancelled trip, but never about a draft", async () => {
+    const before = h.to(CONTACT).length;
+    await h.say(TRAVELLER, "going to Madina, home by 9");
+    await h.press(TRAVELLER, "Cancel");
     expect(h.to(CONTACT)).toHaveLength(before);
+    await h.startTrip();
+    await h.press(TRAVELLER, "15 more minutes");
+    expect(h.last(CONTACT).text).toContain("Ama needs more time. Ama should now be home by 9:15 pm, Accra time.");
+    await h.say(TRAVELLER, "/cancel");
+    expect(h.last(CONTACT).text).toBe("Ama cancelled the trip. I'm no longer checking on Ama.");
+    expect(h.last(TRAVELLER).text).toBe("Trip cancelled. I won't check on you. I'm telling Kofi.");
+  });
+
+  test("late news about a trip never arrives after the alert or the ending", async () => {
+    telegram.fail = (m) => (/has started a trip/.test(m.text) ? telegramError(500, "down") : null);
+    await h.startTrip();
+    await h.say(TRAVELLER, "I'm safe");
+    telegram.fail = null;
+    await h.advance(30 * MIN);
+    expect(count(CONTACT, /has started a trip/)).toBe(0);
+    expect(count(CONTACT, /is home safe/)).toBe(1);
+  });
+
+  test("a contact who left during the trip isn't told anything more", async () => {
+    await h.startTrip();
+    await h.say(CONTACT, "/stop");
+    const before = h.to(CONTACT).length;
+    await h.say(TRAVELLER, "I'm safe");
+    expect(h.to(CONTACT)).toHaveLength(before);
+    expect(h.last(TRAVELLER).text).toBe("Welcome home. Glad you're safe.");
   });
 
   test("'not safe' never counts as safe", async () => {

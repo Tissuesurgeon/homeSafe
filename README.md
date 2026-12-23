@@ -38,9 +38,9 @@ It can't stop something from going wrong. It can mean that someone knows sooner.
 
 Maya is leaving the station and tells HomeSafe with a voice note. These pictures are from the [live demo](https://bold-otter-71.convex.site/demo), which runs the bot's own trip rules with minutes shortened to seconds. Maya and Sam are made up.
 
-**1. HomeSafe asks Maya if she's home.** Sam hasn't been told anything, and won't be if she answers.
+**1. HomeSafe asks Maya if she's home.** Sam already knows that the trip has started. If Maya taps *I'm safe*, Sam is told that she's home.
 
-![Two phones. Maya's shows the trip details and the question "Home safe?". Sam's has no messages, only a countdown to the alert.](docs/check-in.png)
+![Two phones. Maya's shows the trip details and the question "Home safe?". Sam's says "Maya has started a trip", with a countdown to the alert.](docs/check-in.png)
 
 **2. Maya doesn't answer, even when asked again. Sam gets the alert.**
 
@@ -55,9 +55,9 @@ Maya is leaving the station and tells HomeSafe with a voice note. These pictures
 1. **Choose someone you trust.** They get an invite and must agree first.
 2. **Confirm your time zone once**, so "home by 9" means 9 where you are.
 3. **Send a voice note or a message**, such as "Leaving the station in a silver taxi, going to Park Street, home by 9."
-4. **Check the details and tap Start trip.** The countdown runs on the server, so a dead phone can't stop it.
+4. **Check the details and tap Start trip.** Your contact is told where you're going and when you should be home. The countdown runs on the server, so a dead phone can't stop it.
 5. **Allow your location, if you want to.** Saying no never stops a trip or an alert.
-6. **Tap I'm safe when you're home.** Running late? Tap *15 more minutes*.
+6. **Tap I'm safe when you're home.** Your contact is told that too. Running late? Tap *15 more minutes*, and your contact gets the new time.
 
 If you don't answer:
 
@@ -76,7 +76,7 @@ Your contact can tap *I'm on it*, so you know they've seen the alert, and *I've 
 
 - **Doing nothing is what raises the alarm.** You don't have to reach your phone, unlock it or press anything.
 - **No new app.** It works in Telegram, for you and for your contact.
-- **A good night stays private.** If you get home, your contact never hears about the trip.
+- **Your contact is kept in the picture, not kept awake.** On a normal trip they get one message when you leave and one when you're home. Neither needs an answer.
 - **Your contact has said yes.** Nobody is signed up without agreeing, and they can leave at any time with `/stop`.
 - **You can just say it.** One voice note is enough to plan a trip.
 
@@ -126,7 +126,7 @@ An alert that fails quietly is worse than none, so most of the work went here.
 - **Messages wait in an outbox** and are retried. Alerts keep retrying until the trip ends (`convex/outbox.ts`).
 - **No timer or alert depends on AI.** If a voice note can't be read, the bot asks you to type.
 - **Sound can't hold up an alert.** The alert goes out before the microphone page is offered.
-- **155 automated tests** cover these rules (`tests/`).
+- **158 automated tests** cover these rules (`tests/`).
 
 ## Limits
 

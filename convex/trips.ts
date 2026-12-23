@@ -6,7 +6,7 @@ import { KEEP_AFTER_END, KEEP_DEMO, timingsFor } from "./config";
 import { callFor, createCall, endCall } from "./live";
 import * as messages from "./lib/messages";
 import { randomToken } from "./lib/token";
-import { dropUnsentAlerts, enqueueMessage } from "./outbox";
+import { dropUnsentAlerts, dropUnsentNews, enqueueMessage } from "./outbox";
 import { activeContact, loadPeople } from "./people";
 
 type Trip = Doc<"trips">;
@@ -71,15 +71,27 @@ export async function applyEvent(
     }
   };
 
+  /** Ordinary news for the contact. Returns their name if they're being told. */
+  const tellNews = async (label: string, to: typeof contact, message: (userName: string) => messages.Message) => {
+    await dropUnsentNews(ctx, tripId);
+    if (!user || to?.status !== "active" || trip.isDemo) return undefined;
+    await enqueueMessage(
+      ctx, { key: `${tripId}:contact:${label}`, chatId: to.chatId, kind: "news", tripId }, message(user.name),
+    );
+    return to.name;
+  };
+
   switch (event.type) {
     case "start": {
       if (trip.status !== "draft" || !trip.dueAt) return "ignored";
       if (trip.dueAt <= now) return "timePassed";
       let contactId = trip.contactId;
+      let told = contact;
       if (!trip.isDemo) {
         const active = trip.userId ? await activeContact(ctx, trip.userId) : null;
         if (!active) return "noContact";
         contactId = active._id;
+        told = active;
       }
       const started = await update({
         status: "active", version, contactId, graceUntil: trip.dueAt + timings.grace,
@@ -87,7 +99,10 @@ export async function applyEvent(
       });
       await log("started", trip.dueAt);
       await timer(trip.dueAt, "checkIn", version);
-      if (user) await tellUser(`${version}:started`, messages.tripRunning(started, user.timeZone));
+      if (user) {
+        await tellUser(`${version}:started`, messages.tripRunning(started, told?.name ?? contactName, user.timeZone));
+        await tellNews(`${version}:started`, told, (name) => messages.contactTripStarted(started, name, user.timeZone));
+      }
       return "done";
     }
 
@@ -128,7 +143,10 @@ export async function applyEvent(
       });
       await log("extended", dueAt);
       await timer(dueAt, "checkIn", version);
-      if (user) await tellUser(`${version}:extended`, messages.tripExtended(extended, user.timeZone));
+      if (user) {
+        await tellUser(`${version}:extended`, messages.tripExtended(extended, user.timeZone));
+        await tellNews(`${version}:extended`, contact, (name) => messages.contactTripExtended(extended, name, user.timeZone));
+      }
       return "done";
     }
 
@@ -136,6 +154,7 @@ export async function applyEvent(
     case "graceEnd": {
       if (event.type === "help" ? !running : trip.status !== "checking") return "ignored";
       const nextAlertAt = now + timings.repeatAlertEvery;
+      await dropUnsentNews(ctx, tripId);
       const alerted = await update({
         status: "alerted", version, alertKind: event.type === "help" ? "help" : "missed",
         alertedAt: now, alertCount: 1, nextAlertAt,
@@ -199,7 +218,7 @@ export async function applyEvent(
       await log(event.type === "reached" ? "reached" : "safe");
       await purgeLater();
       if (!alerted) {
-        await tellUser("safe", messages.safeQuiet());
+        await tellUser("safe", messages.safeHome(await tellNews("home", contact, messages.contactTripHome)));
         return "done";
       }
       await dropUnsentAlerts(ctx, tripId, true);
@@ -214,7 +233,10 @@ export async function applyEvent(
       await update({ status: "cancelled", version, endedAt: now });
       await log("cancelled");
       await purgeLater();
-      await tellUser("cancelled", messages.tripCancelled());
+      // A draft was never announced.
+      await tellUser("cancelled", messages.tripCancelled(
+        running ? await tellNews("cancelled", contact, messages.contactTripCancelled) : undefined,
+      ));
       return "done";
   }
 }

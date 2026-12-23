@@ -43,7 +43,7 @@ export function Privacy() {
           <h2>Who can see a trip</h2>
           <ul>
             <li>If you don't share your location, your trips and alerts still work.</li>
-            <li>Your contact can't see anything about your trip until there's an alert.</li>
+            <li>When you start a trip, your contact is told where you're going, your vehicle and when you should be home. They can't see your location, voice note or trip page unless there's an alert.</li>
             <li>Each alert includes a link to your trip page. Anyone who has the link can open the page, so be careful who you share it with. The page closes 24 hours after the trip ends.</li>
             <li>Live sound has its own separate link, sent only to your contact.</li>
           </ul>

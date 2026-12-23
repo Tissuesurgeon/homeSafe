@@ -101,6 +101,10 @@ const checkTime = (trip: Trip, timeZone: string, now: number) =>
 const timeThere = (trip: Trip, at: number, timeZone: string) =>
   `${formatTime(at, timeZone)}${trip.isDemo ? "" : `, ${zoneName(timeZone)}`}`;
 
+/** When the contact should expect them. */
+const homeTime = (trip: Trip, timeZone: string, now: number) =>
+  trip.isDemo ? checkTime(trip, timeZone, now) : `by ${timeThere(trip, trip.dueAt!, timeZone)}`;
+
 const duration = (ms: number) =>
   ms < MINUTE ? `${Math.round(ms / 1000)} seconds` : `${Math.round(ms / MINUTE)} minutes`;
 
@@ -172,7 +176,7 @@ export const inviteLink = (botUsername: string, token: string): Message => {
 export const contactInvite = (ownerName: string, contactId: string): Message => ({
   picture: "welcome",
   title: `${ownerName} wants you to be their trusted contact.`,
-  body: "I'll only message you if they don't check in or ask for help. On a normal night you won't hear from me.",
+  body: "I'll tell you when they start a trip and when they get home. If they don't check in, or they ask for help, I'll alert you.",
   buttons: [[
     { text: "I agree", data: `c:yes:${contactId}`, style: "success" },
     { text: "No thanks", data: `c:no:${contactId}` },
@@ -287,6 +291,7 @@ export function confirm(trip: Trip, contactName: string, timeZone: string, now =
         value: trip.isDemo ? `${duration(grace)} later` : `at ${formatTime(trip.dueAt! + grace, timeZone)}`,
       },
     ],
+    note: `When you start, I'll tell ${contactName} about this trip.`,
     buttons: [
       [tripButton("Start trip", "start", trip, "success")],
       [tripButton("Change", "change", trip), tripButton("Cancel", "cancel", trip)],
@@ -296,12 +301,12 @@ export function confirm(trip: Trip, contactName: string, timeZone: string, now =
 
 // On the way
 
-export const tripRunning = (trip: Trip, timeZone: string, now = Date.now()): Message => ({
+export const tripRunning = (trip: Trip, contactName: string, timeZone: string, now = Date.now()): Message => ({
   picture: "started",
   title: `Safe travels. I'll check on you ${checkTime(trip, timeZone, now)}.`,
   body: trip.isDemo
     ? "Your trip has started."
-    : `Your trip has started. It keeps counting even if your phone dies.\n\n${allowLocation(trip).length
+    : `Your trip has started, and I'm telling ${contactName}. It keeps counting even if your phone dies.\n\n${allowLocation(trip).length
       ? "Want your contact to see where you last were if you don't get home? Allow your location."
       : "To share where you are, tap the paperclip, then Location, then Share Live Location."}`,
   buttons: [...runningButtons(trip), ...allowLocation(trip)],
@@ -324,10 +329,32 @@ export const nudge = (trip: Trip, contactName: string): Message => {
     buttons: runningButtons(trip),
   };
 };
-export const safeQuiet = (): Message => ({
-  picture: "safe", title: "Welcome home.", body: "Glad you're safe. I didn't message anyone.",
+/** The name is missing if nobody could be told. */
+export const safeHome = (contactName?: string): Message => ({
+  picture: "safe", title: "Welcome home.",
+  body: `Glad you're safe.${contactName ? ` I'm telling ${contactName} that you're home.` : ""}`,
 });
-export const tripCancelled = (): Message => ({ body: "Trip cancelled. I won't check on you." });
+export const tripCancelled = (contactName?: string): Message => ({
+  body: `Trip cancelled. I won't check on you.${contactName ? ` I'm telling ${contactName}.` : ""}`,
+});
+
+// What the contact hears on a normal trip. None of these needs an answer.
+
+export const contactTripStarted = (trip: Trip, userName: string, timeZone: string, now = Date.now()): Message => ({
+  title: `${userName} has started a trip.`,
+  body: `${userName} should be home ${homeTime(trip, timeZone, now)}. You don't need to do anything. I'll tell you when ${userName} is home, and I'll alert you if ${userName} doesn't answer me.`,
+  card: tripRows(trip),
+});
+export const contactTripExtended = (trip: Trip, userName: string, timeZone: string, now = Date.now()): Message => ({
+  title: `${userName} needs more time.`,
+  body: `${userName} should now be home ${homeTime(trip, timeZone, now)}. You don't need to do anything.`,
+});
+export const contactTripHome = (userName: string): Message => ({
+  title: `${userName} is home safe.`, body: "The trip has ended.",
+});
+export const contactTripCancelled = (userName: string): Message => ({
+  title: `${userName} cancelled the trip.`, body: `I'm no longer checking on ${userName}.`,
+});
 export const noTrip = (): Message => ({ body: "You don't have a trip running. Send /trip to start one." });
 export const cannotCancelAlert = (trip: Trip, micToken?: string): Message => ({
   title: "I've already raised an alert for this trip.",

@@ -22,18 +22,21 @@ alarm.body = alarm.body?.replace(", UTC", "");
 const say = (text: string) =>
   text.split("*").map((part, i) => (i % 2 ? <strong key={i}>"{part}"</strong> : part));
 
+const started = bot.contactTripStarted(trip, DEMO_TRAVELLER, "UTC", at("20:02"));
+started.body = started.body?.replace(", UTC", "");
+
 type Stop = { time: string; step: string; you: ReactNode; contact: ReactNode; loud?: boolean };
 const STEPS: Stop[] = [
-  { time: "8:02", step: "Before you leave", you: <VoiceNote words={bot.EXAMPLE_NOTE} />, contact: `${DEMO_CONTACT} doesn't get a message, and doesn't know that you're travelling.` },
-  { time: "9:00", step: "When you should be home", you: <Bubble message={bot.checkIn(trip)} />, contact: `${DEMO_CONTACT} still doesn't get a message. If you tap *I'm safe* now, ${DEMO_CONTACT} will never hear about the trip.` },
-  { time: "9:05", step: "If you don't answer", you: <Bubble message={bot.nudge(trip, DEMO_CONTACT)} />, contact: `${DEMO_CONTACT} still doesn't get a message. The bot gives you a second chance to answer first.` },
+  { time: "8:02", step: "Before you leave", you: <VoiceNote words={bot.EXAMPLE_NOTE} />, contact: <Bubble message={started} /> },
+  { time: "9:00", step: "When you should be home", you: <Bubble message={bot.checkIn(trip)} />, contact: `${DEMO_CONTACT} doesn't need to do anything yet. If you tap *I'm safe* now, ${DEMO_CONTACT} gets a message saying that you're home.` },
+  { time: "9:05", step: "If you don't answer", you: <Bubble message={bot.nudge(trip, DEMO_CONTACT)} />, contact: `${DEMO_CONTACT} doesn't get an alert yet. The bot gives you a second chance to answer first.` },
   { time: "9:10", step: "If you still don't answer", loud: true, you: "Your battery may be flat, you may have no signal, or something may be wrong. HomeSafe can't tell which, so it always sends the alert.", contact: <Bubble message={alarm} /> },
   { time: "9:31", step: "When you're safe", you: `You tap *I'm safe*, or ${DEMO_CONTACT} taps *I've reached them*. Either one ends the alert.`, contact: <Bubble message={bot.allClearContact(DEMO_TRAVELLER)} /> },
 ];
 
 const IDEA: [string, string][] = [
-  ["You tell it when you'll be home.", "Before you leave, send the bot a voice note or a text message. Say where you're going and what time you'll be home."],
-  ["It checks that you got home.", "At that time, the bot asks if you're home safe. Tap *I'm safe* and your trip ends. Nobody else gets a message."],
+  ["You tell it when you'll be home.", "Before you leave, send the bot a voice note or a text message. Say where you're going and what time you'll be home. When you start the trip, your contact gets a message."],
+  ["It checks that you got home.", "At that time, the bot asks if you're home safe. Tap *I'm safe*, and your contact is told that you're home."],
   ["If you don't answer, it alerts your contact.", "After 10 minutes, the person you chose gets a message with your route and your vehicle. If you shared your location, they also see where you last were."],
 ];
 
@@ -54,7 +57,7 @@ const SETUP: [string, string][] = [
 const ASKED: [string, string][] = [
   ["Do we both need Telegram?", "Yes. You and your contact both need Telegram and an internet connection. You don't need to install any other app."],
   ["How much does it cost?", "HomeSafe is free."],
-  ["Will it disturb my contact?", "Your contact gets a message only if you don't answer, or if you ask for help. If you tap *I'm safe* when you get home, they never hear about the trip."],
+  ["Will it disturb my contact?", "On a normal trip, your contact gets one message when you start and one when you're home. If you need more time or cancel the trip, they are told that too. They get an alert only if you don't answer, or if you ask for help."],
   ["What if I'm running late?", "Tap *15 more minutes*, and the bot will check on you later. If the alert has already been sent, tap *I'm safe* and the bot will tell your contact that you're safe."],
   ["What if my phone dies?", "Once your trip has started, the alert will still be sent. The countdown runs on our servers, not on your phone."],
   ["Does HomeSafe track where I go?", "No. Sharing your location is optional. We keep only your latest location, not a record of everywhere you've been, and your contact sees it only if there's an alert. Your location updates while the HomeSafe page is open. If you want it to update while your phone is locked, use Telegram's live location instead."],
@@ -170,13 +173,14 @@ export function Landing() {
       </section>
 
       <section className="quiet" aria-labelledby="quiet-title">
-        <div className="quiet-phone" role="img" aria-label="Your contact's phone on a normal night, with no messages on it">
+        <div className="quiet-phone" role="img" aria-label="Your contact's phone on a normal night. At 8:02 it says Maya has started a trip. At 8:57 it says Maya is home safe.">
           <span>10:42</span>
-          <p>No messages</p>
+          <p><time>8:02</time>{DEMO_TRAVELLER} has started a trip.</p>
+          <p><time>8:57</time>{DEMO_TRAVELLER} is home safe.</p>
         </div>
         <div>
           <h2 id="quiet-title">What your contact sees on a normal night</h2>
-          <p className="lede">Your contact sees nothing. If you tap <strong>"I'm safe"</strong> when you get home, they never get a message about your trip.</p>
+          <p className="lede">Your contact gets one message when you start your trip, and another when you tap <strong>"I'm safe"</strong>. They don't need to do anything.</p>
           <ul>
             <li><strong>Your contact must agree first.</strong> Nobody becomes a contact without saying yes, and they can stop at any time.</li>
             <li><strong>Your trip details are deleted after a day.</strong> We delete your route, your vehicle, the words of your voice note and your last location 24 hours after the trip ends.</li>

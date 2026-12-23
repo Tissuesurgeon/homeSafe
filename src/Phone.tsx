@@ -30,11 +30,13 @@ type Props = {
   onTap?: (action: string) => void;
   /** Opens one of the live sound pages: "live" or "listen". */
   onPage?: (page: string) => void;
+  /** One line under the chat, about what happens next. */
+  foot?: ReactNode;
   /** Covers the chat, as a page opened from Telegram does. */
   screen?: ReactNode;
 };
 
-export function Phone({ owner, role, messages, intro, empty, alarmed, busy, onTap, onPage, screen }: Props) {
+export function Phone({ owner, role, messages, intro, empty, alarmed, busy, onTap, onPage, foot, screen }: Props) {
   const log = useRef<HTMLDivElement>(null);
   const count = messages.length;
   useEffect(() => {
@@ -80,6 +82,7 @@ export function Phone({ owner, role, messages, intro, empty, alarmed, busy, onTa
           </div>
         ))}
       </div>
+      {foot && !screen && <p className="phone-foot">{foot}</p>}
     </section>
   );
 }

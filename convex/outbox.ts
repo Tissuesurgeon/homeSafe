@@ -43,7 +43,13 @@ export async function enqueueMessage(
 
 /** Stops alerts that haven't gone out yet, once they're no longer wanted. */
 export async function dropUnsentAlerts(ctx: MutationCtx, tripId: Id<"trips">, tripEnded = false) {
-  const kinds = tripEnded ? ["alert", "alertVoice", "live"] : ["alert", "alertVoice"];
+  await dropUnsent(ctx, tripId, tripEnded ? ["alert", "alertVoice", "live"] : ["alert", "alertVoice"]);
+}
+
+/** Old news about a trip, such as a start or a new time, mustn't arrive after newer news. */
+export const dropUnsentNews = (ctx: MutationCtx, tripId: Id<"trips">) => dropUnsent(ctx, tripId, ["news"]);
+
+async function dropUnsent(ctx: MutationCtx, tripId: Id<"trips">, kinds: string[]) {
   const rows = await ctx.db
     .query("outbox").withIndex("by_tripId", (q) => q.eq("tripId", tripId)).take(500);
   for (const row of rows) {

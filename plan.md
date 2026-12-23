@@ -188,10 +188,11 @@ The wording below is the original draft. The current wording, layout and button 
 | Screen | Message | Buttons |
 |---|---|---|
 | Welcome | I check that you got home. If you don't answer, I tell someone you trust. First, choose that person. | Choose my person |
-| Contact invite | {name} wants you to be their trusted contact. I'll only message you if they don't check in or ask for help. | I agree, No thanks |
+| Contact invite | {name} wants you to be their trusted contact. I'll tell you when they start a trip and when they get home. If they don't check in, or they ask for help, I'll alert you. | I agree, No thanks |
 | New trip | Where are you going, and when should you be home? Send a voice note or type it. | None |
 | Missing time | When should I check on you? | 30 min, 1 hour, 2 hours |
 | Confirm | {from} to {to}, {vehicle}. I'll check on you at {due}. If you don't answer by {grace}, I'll alert {contact}. | Start trip, Change, Cancel |
+| Contact, trip news | {name} has started a trip / needs more time / is home safe / cancelled the trip. Sent when each happens. Changed on 23 December at the builder's request: the contact used to hear only about alerts. | None |
 | Trip running | Trip started. I'll check on you at {due}. | I'm safe, 15 more minutes, Send help now |
 | Check-in | Home safe? | I'm safe, 15 more minutes, Send help now |
 | Nudge | Still waiting for you. I'll alert {contact} in 5 minutes. | I'm safe, 15 more minutes, Send help now |

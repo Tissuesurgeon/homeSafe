@@ -31,7 +31,7 @@ const speak = (duration = 6) => h.say(TRAVELLER, undefined as never, { voice: { 
 test("the example voice note fills the confirm screen", async () => {
   await speak();
   expect(h.last(TRAVELLER).text).toBe(
-    "Have I got this right? Trip: Osu to Madina In: blue Corolla I check on you: at 9:00 pm, Accra time No answer? I alert Kofi: at 9:10 pm",
+    "Have I got this right? Trip: Osu to Madina In: blue Corolla I check on you: at 9:00 pm, Accra time No answer? I alert Kofi: at 9:10 pm When you start, I'll tell Kofi about this trip.",
   );
   expect((await h.trip()).status).toBe("draft"); // nothing starts without a tap
 });

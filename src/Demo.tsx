@@ -109,7 +109,7 @@ export function Demo() {
   // How far through the 30 seconds this trip is. More time moves the bus back.
   const left = view ? Math.min(demoAlertIn(view.trip, now), DEMO_LENGTH) : DEMO_LENGTH;
   const progress = Math.min(1, Math.max(0, 1 - left / DEMO_LENGTH));
-  const quietEnd = status === "safe" && chats.contact.length === 0;
+  const quietEnd = status === "safe" && !view?.trip.alertedAt;
 
   return (
     <div className="demo">
@@ -122,7 +122,7 @@ export function Demo() {
           <h1>Watch what happens when Maya doesn't answer</h1>
           <div className={`demo-line${status === "alerted" ? " demo-line-loud" : ""}`}>
             <p role={problem ? "alert" : undefined}>
-              {quietEnd ? "Maya answered in time, so Sam didn't get a message." : line}
+              {quietEnd ? "Maya is home. Sam got a message to say so, and no alert." : line}
             </p>
             {(status === "safe" || status === "alerted") && (
               <button className="btn btn-small" type="button" disabled={busy} onClick={restart}>
@@ -146,9 +146,8 @@ export function Demo() {
           />
           <div className="phone-spot" ref={samsPhone}><Phone
             owner={DEMO_CONTACT} role="Trusted contact" messages={contactChat}
-            empty={view && (status === "active" || status === "checking") ? (
-              <><p>No messages yet. If Maya doesn't answer, Sam will be alerted in</p><p className="chat-count">{countdown(left)}</p></>
-            ) : <p>{status === "safe" ? "No messages. Maya got home, so Sam wasn't disturbed." : "No messages yet. Sam doesn't know that Maya is travelling."}</p>}
+            empty="No messages yet. Sam gets one as soon as Maya's trip starts."
+            foot={(status === "active" || status === "checking") && <>If Maya doesn't answer, Sam is alerted in <b>{countdown(left)}</b></>}
             alarmed={status === "alerted"} onTap={onContact} onPage={onPage} busy={busy}
             screen={calling?.answered && <CallScreen answered onEnd={() => setSound(null)} />}
           /></div>

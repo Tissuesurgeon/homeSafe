@@ -39,13 +39,17 @@ export function demoChats(demo: DemoTrip, events: DemoEvent[], timeZone: string,
     const add = (to: ChatMessage[], message: messages.Message) =>
       to.push({ ...message, id: `${i}-${to.length}`, at: event.at });
     switch (event.type) {
-      case "started": return add(traveller, {
-        ...messages.tripRunning(trip, timeZone, event.at),
-        body: `Your trip has started. ${sharedAt === undefined
+      case "started":
+        add(contact, messages.contactTripStarted(trip, DEMO_TRAVELLER, timeZone, event.at));
+        return add(traveller, {
+        ...messages.tripRunning(trip, DEMO_CONTACT, timeZone, event.at),
+        body: `Your trip has started, and I'm telling ${DEMO_CONTACT}. ${sharedAt === undefined
           ? `Want ${DEMO_CONTACT} to see where you last were if you don't get home? Allow your location.`
           : "Your location is on."}`,
       });
-      case "extended": return add(traveller, messages.tripExtended(trip, timeZone, event.at));
+      case "extended":
+        add(contact, messages.contactTripExtended(trip, DEMO_TRAVELLER, timeZone, event.at));
+        return add(traveller, messages.tripExtended(trip, timeZone, event.at));
       case "checkIn": return add(traveller, messages.checkIn(trip));
       case "nudge": return add(traveller, messages.nudge(trip, DEMO_CONTACT));
       case "missedAlert":
@@ -59,7 +63,10 @@ export function demoChats(demo: DemoTrip, events: DemoEvent[], timeZone: string,
         return add(traveller, messages.acknowledged(trip, DEMO_CONTACT, call));
       case "safe":
       case "reached":
-        if (!alerted) return add(traveller, messages.safeQuiet());
+        if (!alerted) {
+          add(contact, messages.contactTripHome(DEMO_TRAVELLER));
+          return add(traveller, messages.safeHome(DEMO_CONTACT));
+        }
         add(contact, messages.allClearContact(DEMO_TRAVELLER));
         return add(traveller, messages.allClearUser(DEMO_CONTACT, event.type === "reached"));
     }

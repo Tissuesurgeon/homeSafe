@@ -82,7 +82,8 @@ test("the demo alerts at 30 seconds, sends nothing, then deletes itself", async 
   expect((await chats()).traveller.at(-1)!.title).toBe("Home safe?");
   await h.advance(10_000);
   expect((await chats()).traveller.at(-1)!.body).toBe("I'll alert Sam in 10 seconds.");
-  expect((await chats()).contact).toHaveLength(0);
+  // Only the news that the trip started.
+  expect((await chats()).contact.map((m) => m.title)).toEqual(["Maya has started a trip."]);
   await h.advance(10_000);
   expect((await chats()).contact.at(-1)!.title).toMatch(/^Maya hasn't checked in/);
   await h.t.mutation(api.demo.tap, { token, action: "ack" });
@@ -106,7 +107,7 @@ test("the demo's alert carries the voice note, and the location only if it was s
 
   await h.t.mutation(api.demo.tap, { token, action: "help" });
   const { trip, events } = (await h.t.query(api.demo.view, { token }))!;
-  const alert = (sharedAt?: number) => demoChats(trip, events, "UTC", sharedAt).contact[0];
+  const alert = (sharedAt?: number) => demoChats(trip, events, "UTC", sharedAt).contact[1];
   expect(alert().voice).toContain("silver taxi");
   expect(JSON.stringify(alert().card)).not.toContain("Last location");
   expect(JSON.stringify(alert(trip.alertedAt! - 5_000).card)).toContain("Last location");

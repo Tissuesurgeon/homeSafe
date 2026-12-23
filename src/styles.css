@@ -85,7 +85,8 @@ a { color: var(--brick); text-underline-offset: 0.2em; }
 .voice-in svg { color: var(--brick); } .voice-in .voice-play { fill: var(--white); }
 .voice-from { margin-bottom: 0.4rem; font-weight: 700; }
 .phone-spot { display: grid; grid-template-rows: minmax(0, 1fr); min-width: 0; min-height: 0; }
-.chat-count { margin-top: 0.4rem; font-size: 2.6rem; font-weight: 800; line-height: 1; color: var(--brick); font-variant-numeric: tabular-nums; }
+.phone-foot { flex: none; padding: 0.5rem 0.9rem 0.4rem; background: var(--ink); color: var(--white); font-size: 0.95rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.phone-foot b { font-size: 1.15rem; }
 @keyframes arrive { from { transform: translateY(0.75rem); opacity: 0.3; } }
 @keyframes buzz { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 
@@ -264,9 +265,11 @@ button.screen-btn { cursor: pointer; }
 @media (min-width: 52rem) { .kept > div { grid-template-columns: 1.1fr 1.9fr 1fr; align-items: baseline; } }
 
 .quiet { display: grid; gap: clamp(2.5rem, 7vw, 7rem); padding: clamp(4rem, 9vw, 8rem) var(--gutter); max-width: 84rem; margin-inline: auto; align-items: center; }
-.quiet-phone { justify-self: center; display: grid; align-content: start; justify-items: center; gap: 0.4rem; width: min(70%, 17rem); aspect-ratio: 9 / 17; padding-top: 22%; border: 0.6rem solid var(--ink); border-radius: 2.5rem; background: var(--sky); }
+.quiet-phone { justify-self: center; display: grid; align-content: start; justify-items: center; gap: 0.4rem; width: min(70%, 17rem); aspect-ratio: 9 / 17; padding: 14% 0.8rem 0; border: 0.6rem solid var(--ink); border-radius: 2.5rem; background: var(--sky); }
 .quiet-phone span { font-size: 3.75rem; font-weight: 300; line-height: 1; color: var(--brick-deep); }
-.quiet-phone p { color: var(--ink-soft); }
+.quiet-phone p { width: 100%; padding: 0.65rem 0.8rem; border-radius: 0.8rem; background: var(--white); line-height: 1.35; }
+.quiet-phone p:first-of-type { margin-top: 1.5rem; }
+.quiet-phone time { display: block; color: var(--ink-soft); font-size: 0.9rem; }
 .quiet .lede { margin: 1.25rem 0 2rem; }
 .quiet ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; max-width: 58ch; }
 @media (min-width: 52rem) { .quiet { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .quiet-phone { width: min(100%, 19rem); } }
@@ -299,8 +302,7 @@ button.screen-btn { cursor: pointer; }
   .demo .chat { padding: 0.75rem; }
   .demo .bubble { padding: 0.55rem 0.8rem; line-height: 1.4; }
   .demo .demo-line { min-height: 3.25rem; padding-block: 0.35rem; line-height: 1.3; }
-  .phones-waiting { grid-template-rows: minmax(0, 2.1fr) minmax(0, 1fr); }
-  .demo .chat-count { margin-top: 0.1rem; font-size: 2rem; }
+  .phones-waiting { height: 43rem; grid-template-rows: minmax(0, 1.65fr) minmax(0, 1fr); }
   .demo .keys { margin-top: 0.3rem; }
   .ride ol { font-size: 0.8rem; }
   .demo .phone-head { padding-block: 0.3rem 0.45rem; }
