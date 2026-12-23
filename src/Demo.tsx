@@ -51,7 +51,7 @@ export function Demo() {
     setProblem(null);
     if (page === "live") setSound({ after: chats.contact.length, answered: false });
     else if (calling) setSound({ ...calling, answered: true });
-    else setProblem("Maya's microphone isn't on yet. Tap Let Sam listen on Maya's phone.");
+    else setProblem("Maya's microphone isn't on yet. Tap \"Let Sam listen\" on Maya's phone.");
   };
   const restart = () => { setSound(null); setProblem(null); setToken(null); };
 
@@ -63,7 +63,7 @@ export function Demo() {
   const onTraveller = (action: string) => {
     if (action === "start") void begin();
     else if (token && ["safe", "more", "help"].includes(action)) void run(() => tap({ token, action: action as Action }));
-    else setProblem("In this demo, tap Start trip.");
+    else setProblem("To begin the demo, tap \"Start trip\".");
   };
   const onContact = (action: string) => {
     if (token) void run(() => tap({ token, action: action as Action }));
@@ -71,16 +71,16 @@ export function Demo() {
 
   const line =
     problem ??
-    (!token ? (wantsHelp ? "Tap Start trip on Maya's phone, then Send help now."
-        : "Tap Start trip on Maya's phone. Then do nothing, and watch Sam's.")
+    (!token ? (wantsHelp ? "Tap \"Start trip\" on Maya's phone, then tap \"Send help now\"."
+        : "Tap \"Start trip\" on Maya's phone. Then wait, and watch Sam's phone.")
       : !view ? "Starting the trip..."
-      : status === "active" ? `Maya is travelling. HomeSafe checks in ${countdown(view.trip.dueAt! - now)}.`
-      : status === "checking" ? `No answer yet. Sam is alerted in ${countdown(view.trip.graceUntil! - now)}.`
-      : calling?.answered ? "Sam hears what's happening. In the real bot, this is Maya's microphone."
-      : calling ? "Maya's phone is dark and silent. Answer on Sam's."
-      : status === "alerted" && view.trip.alertKind === "help" ? "Sam knows. Tap Let Sam listen on Maya's phone."
-      : status === "alerted" ? "Sam knows. Answer on either phone."
-      : "The trip is over, and both of them know Maya is safe.");
+      : status === "active" ? `Maya is travelling. HomeSafe will check on Maya in ${countdown(view.trip.dueAt! - now)}.`
+      : status === "checking" ? `Maya hasn't answered yet. HomeSafe will alert Sam in ${countdown(view.trip.graceUntil! - now)}.`
+      : calling?.answered ? "Sam can hear what's happening around Maya. This demo doesn't play any real sound."
+      : calling ? "Maya's phone is dark and silent. Now tap the answer button on Sam's phone."
+      : status === "alerted" && view.trip.alertKind === "help" ? "Sam has been alerted. Now tap \"Let Sam listen\" on Maya's phone."
+      : status === "alerted" ? "Sam has been alerted. Tap a button on either phone to continue."
+      : "The trip is over. Maya and Sam both know that Maya is safe.");
   // How far through the 30 seconds this trip is. More time moves the bus back.
   const left = !view ? 30_000
     : status === "active" ? view.trip.dueAt! - now + 20_000
@@ -99,7 +99,7 @@ export function Demo() {
           <h1>Watch what happens when Maya doesn't answer</h1>
           <div className={`demo-line${status === "alerted" ? " demo-line-loud" : ""}`}>
             <p role={problem ? "alert" : undefined}>
-              {quietEnd ? "Maya answered in time, so Sam never heard a thing." : line}
+              {quietEnd ? "Maya answered in time, so Sam didn't get a message." : line}
             </p>
             {(status === "safe" || status === "alerted") && (
               <button className="btn btn-small" type="button" disabled={busy} onClick={restart}>
@@ -128,9 +128,9 @@ export function Demo() {
           />
         </div>
         <p className="demo-note">
-          This runs the same trip rules as the real bot, with minutes shortened to seconds. It
-          messages nobody and never uses your microphone. To see the other kind of alert, tap Send
-          help now while Maya is travelling.
+          This demo follows the same rules as the real bot, but it counts in seconds instead of
+          minutes. It doesn't send any messages or use your microphone. To see the other kind of
+          alert, tap "Send help now" while Maya is travelling.
         </p>
       </main>
       <footer className="foot"><SiteLinks /><Safety /></footer>
