@@ -81,6 +81,11 @@ a { color: var(--brick); text-underline-offset: 0.2em; }
 .voice { align-self: flex-end; width: min(92%, 20rem); padding: 0.75rem 0.9rem; border-radius: 1rem 0.3rem 1rem 1rem; background: var(--brick); color: var(--white); }
 .voice svg { display: block; height: 1.6rem; margin-bottom: 0.4rem; }
 .voice-play { fill: var(--brick); }
+.msg .voice-in { width: 100%; margin-top: 0.5rem; border-radius: 0.3rem 1rem 1rem 1rem; background: var(--white); color: var(--ink); }
+.voice-in svg { color: var(--brick); } .voice-in .voice-play { fill: var(--white); }
+.voice-from { margin-bottom: 0.4rem; font-weight: 700; }
+.phone-spot { display: grid; grid-template-rows: minmax(0, 1fr); min-width: 0; min-height: 0; }
+.chat-count { margin-top: 0.4rem; font-size: 2.6rem; font-weight: 800; line-height: 1; color: var(--brick); font-variant-numeric: tabular-nums; }
 @keyframes arrive { from { transform: translateY(0.75rem); opacity: 0.3; } }
 @keyframes buzz { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 
@@ -200,6 +205,9 @@ a { color: var(--brick); text-underline-offset: 0.2em; }
 .screen p { line-height: 1.35; }
 .screen-title { font-size: 1.35rem; font-weight: 700; line-height: 1.1; margin-bottom: 0.4rem; }
 .screen-mic { background: #0d0503; color: #b98f84; }
+.screen-place { align-items: center; text-align: center; background: var(--sky); animation: arrive 0.45s var(--ease); }
+.screen-place :is(.screen-title, .screen-btn) { color: var(--brick); }
+.pin { flex: none; width: 3.5rem; margin-top: auto; fill: var(--brick); } .pin circle { fill: var(--white); } .screen-place > div { margin-bottom: auto; }
 .screen-call { align-items: center; text-align: center; background: var(--brick); color: var(--white); }
 .screen-call .caller { flex: none; width: 5.5rem; height: 5.5rem; margin: 0.75rem 0 0; } .screen-call .caller b { width: 4.5rem; height: 4.5rem; font-size: 2.2rem; }
 .screen-btn { flex: none; display: flex; align-items: center; justify-content: center; align-self: stretch; min-height: 2.75rem; border: 2px solid currentColor; border-radius: 0.75rem; background: transparent; color: inherit; font: inherit; font-weight: 600; }
@@ -292,6 +300,7 @@ button.screen-btn { cursor: pointer; }
   .demo .bubble { padding: 0.55rem 0.8rem; line-height: 1.4; }
   .demo .demo-line { min-height: 3.25rem; padding-block: 0.35rem; line-height: 1.3; }
   .phones-waiting { grid-template-rows: minmax(0, 2.1fr) minmax(0, 1fr); }
+  .demo .chat-count { margin-top: 0.1rem; font-size: 2rem; }
   .demo .keys { margin-top: 0.3rem; }
   .ride ol { font-size: 0.8rem; }
   .demo .phone-head { padding-block: 0.3rem 0.45rem; }

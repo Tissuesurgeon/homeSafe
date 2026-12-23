@@ -28,4 +28,18 @@ export function CallScreen({ answered, onEnd }: { answered: boolean; onEnd?: () 
   );
 }
 
+/** The location page, as it looks once the phone has allowed it. */
+export function PlaceScreen({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="screen screen-place">
+      <svg className="pin" viewBox="0 0 48 60" aria-hidden="true"><path d="M24 0a24 24 0 0 0-24 24c0 17 24 36 24 36s24-19 24-36A24 24 0 0 0 24 0z" /><circle cx="24" cy="24" r="9" /></svg>
+      <div role="status">
+        <p className="screen-title">Your location is on</p>
+        <p>Last sent just now. {DEMO_CONTACT} will see it only if there's an alert.</p>
+      </div>
+      <button className="screen-btn" type="button" onClick={onClose}>Back to the chat</button>
+    </div>
+  );
+}
+
 const WAVE = [22, 40, 64, 35, 80, 52, 95, 44, 70, 30, 58, 86, 42, 26, 50, 74, 36, 54, 24];

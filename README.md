@@ -40,11 +40,11 @@ Maya is leaving the station and tells HomeSafe with a voice note. These pictures
 
 **1. HomeSafe asks Maya if she's home.** Sam hasn't been told anything, and won't be if she answers.
 
-![Two phones. Maya's shows the trip details and the question "Home safe?". Sam's says "Nothing yet. Sam doesn't know Maya is travelling."](docs/check-in.png)
+![Two phones. Maya's shows the trip details and the question "Home safe?". Sam's has no messages, only a countdown to the alert.](docs/check-in.png)
 
 **2. Maya doesn't answer, even when asked again. Sam gets the alert.**
 
-![Sam's phone has turned red. It says "Maya hasn't checked in. Please call them now", with the route and the silver taxi.](docs/alert.png)
+![Sam's phone has turned red. It says "Maya hasn't checked in. Please call them now", with the route, the silver taxi, the last location and Maya's voice note.](docs/alert.png)
 
 **3. Or Maya asks for help herself, and lets Sam listen.** Her phone stays silent.
 
@@ -126,7 +126,7 @@ An alert that fails quietly is worse than none, so most of the work went here.
 - **Messages wait in an outbox** and are retried. Alerts keep retrying until the trip ends (`convex/outbox.ts`).
 - **No timer or alert depends on AI.** If a voice note can't be read, the bot asks you to type.
 - **Sound can't hold up an alert.** The alert goes out before the microphone page is offered.
-- **154 automated tests** cover these rules (`tests/`).
+- **155 automated tests** cover these rules (`tests/`).
 
 ## Limits
 

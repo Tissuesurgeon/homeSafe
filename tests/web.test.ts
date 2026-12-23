@@ -96,6 +96,24 @@ test("the demo alerts at 30 seconds, sends nothing, then deletes itself", async 
   expect(await h.t.query(api.demo.view, { token })).toBeNull();
 });
 
+test("the demo's alert carries the voice note, and the location only if it was shared", async () => {
+  const token = (await h.t.mutation(api.demo.start, {}))!;
+  const started = (await h.t.query(api.demo.view, { token }))!;
+  const buttons = (sharedAt?: number) =>
+    JSON.stringify(demoChats(started.trip, started.events, "UTC", sharedAt).traveller[0].buttons);
+  expect(buttons()).toContain("Allow my location");
+  expect(buttons(Date.now())).not.toContain("Allow my location");
+
+  await h.t.mutation(api.demo.tap, { token, action: "help" });
+  const { trip, events } = (await h.t.query(api.demo.view, { token }))!;
+  const alert = (sharedAt?: number) => demoChats(trip, events, "UTC", sharedAt).contact[0];
+  expect(alert().voice).toContain("silver taxi");
+  expect(JSON.stringify(alert().card)).not.toContain("Last location");
+  expect(JSON.stringify(alert(trip.alertedAt! - 5_000).card)).toContain("Last location");
+  // Shared too late to have been in this alert.
+  expect(JSON.stringify(alert(trip.alertedAt! + 5_000).card)).not.toContain("Last location");
+});
+
 test("demo buttons can't touch a real trip", async () => {
   await h.addContact();
   await h.startTrip();

@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import type { ChatMessage } from "../convex/lib/demoChat";
+import { DEMO_TRAVELLER, type ChatMessage } from "../convex/lib/demoChat";
 import type { Message } from "../convex/lib/messages";
 
 /** One bot message, drawn from the same parts Telegram gets. */
@@ -24,7 +24,7 @@ type Props = {
   messages: ChatMessage[];
   /** Shown before the messages, such as the traveller's voice note. */
   intro?: ReactNode;
-  empty?: string;
+  empty?: ReactNode;
   alarmed?: boolean;
   busy?: boolean;
   onTap?: (action: string) => void;
@@ -54,7 +54,7 @@ export function Phone({ owner, role, messages, intro, empty, alarmed, busy, onTa
       {screen}
       <div className="chat" hidden={Boolean(screen)} ref={log} role="log" aria-live="polite" tabIndex={0} aria-label={`Messages on ${owner}'s phone`}>
         {intro}
-        {!intro && count === 0 && <p className="chat-empty">{empty}</p>}
+        {!intro && count === 0 && <div className="chat-empty">{empty}</div>}
         {messages.map((m, i) => (
           <div className="msg" key={m.id}>
             <Bubble message={m} />
@@ -76,6 +76,7 @@ export function Phone({ owner, role, messages, intro, empty, alarmed, busy, onTa
                 })}
               </div>
             ))}
+            {m.voice && <VoiceNote words={m.voice} from={DEMO_TRAVELLER} />}
           </div>
         ))}
       </div>
@@ -85,9 +86,11 @@ export function Phone({ owner, role, messages, intro, empty, alarmed, busy, onTa
 
 const WAVE = [5, 9, 14, 8, 17, 12, 20, 10, 15, 7, 13, 18, 9, 6, 11, 16, 8, 12, 5, 9];
 
-export function VoiceNote({ words }: { words: string }) {
+/** `from` is set on the contact's phone, where the note arrives from someone else. */
+export function VoiceNote({ words, from }: { words: string; from?: string }) {
   return (
-    <div className="voice">
+    <div className={`voice${from ? " voice-in" : ""}`}>
+      {from && <p className="voice-from">{from}'s voice note</p>}
       <svg viewBox="0 0 132 24" aria-hidden="true">
         <circle cx="12" cy="12" r="12" fill="currentColor" />
         <path d="M9.5 7v10l7.5-5z" className="voice-play" />
@@ -95,7 +98,7 @@ export function VoiceNote({ words }: { words: string }) {
           <rect key={i} x={32 + i * 5} y={12 - h / 2} width="2.5" height={h} rx="1.25" fill="currentColor" />
         ))}
       </svg>
-      <p><span className="sr">Voice note: </span>"{words}"</p>
+      <p>{!from && <span className="sr">Voice note: </span>}"{words}"</p>
     </div>
   );
 }
